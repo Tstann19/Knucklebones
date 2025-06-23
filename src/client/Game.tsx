@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Keyboard } from './Keyboard';
+//import { Keyboard } from './Keyboard';
 import { LetterState, CheckResponse } from '../shared/types/game';
-import SuperSnoo from './assets/flyingSnoo.png';
+//import SuperSnoo from './assets/flyingSnoo.png';
+import '../client/game.css';
 
 const WORD_LENGTH = 5;
 const MAX_GUESSES = 6;
@@ -42,6 +43,47 @@ export const Game: React.FC = () => {
   const [success, setSuccess] = useState(false);
   const [allowInput, setAllowInput] = useState(true);
   const [grid, setGrid] = useState('');
+
+  // Dice state: 6 is the starting face
+  const [diceValue, setDiceValue] = useState(6);
+
+  // Render dice face dots
+  function renderDiceFace(value: number) {
+    // 3x3 grid, always defined
+    const grid: boolean[][] = [
+      [false, false, false],
+      [false, false, false],
+      [false, false, false],
+    ];
+    if (value === 1) grid[1][1] = true;
+    else if (value === 2) { grid[0]![0] = true; grid[2]![2] = true; }
+    else if (value === 3) { grid[0]![0] = true; grid[1]![1] = true; grid[2]![2] = true; }
+    else if (value === 4) { grid[0]![0] = true; grid[0]![2] = true; grid[2]![0] = true; grid[2]![2] = true; }
+    else if (value === 5) { grid[0]![0] = true; grid[0]![2] = true; grid[1]![1] = true; grid[2]![0] = true; grid[2]![2] = true; }
+    else if (value === 6) {
+      grid[0]![0] = true; grid[1]![0] = true; grid[2]![0] = true; // left column
+      grid[0]![2] = true; grid[1]![2] = true; grid[2]![2] = true; // right column
+    }
+    return (
+      <div className="w-full h-full grid grid-cols-3 grid-rows-3 gap-0.5">
+        {grid.map((row, rIdx) =>
+          row.map((filled, cIdx) => (
+            <span
+              key={`${rIdx}-${cIdx}`}
+              className={`w-[10px] h-[10px] rounded-full ${filled ? 'bg-black' : ''}`}
+              style={{ display: 'inline-block' }}
+            ></span>
+          ))
+        )}
+      </div>
+    );
+  }
+
+  // Dice click handler
+  function handleDiceClick() {
+    const newValue = Math.floor(Math.random() * 6) + 1;
+    setDiceValue(newValue);
+  }
 
   const showMessage = useCallback((msg: string, time = 2000) => {
     setMessage(msg);
@@ -212,50 +254,65 @@ export const Game: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col h-full items-center pt-2 pb-2 box-border">
-      {message && (
-        <div className="message">
-          {message}
-          {grid && <pre className="text-xs whitespace-pre-wrap">{grid}</pre>}
+    <div
+      className="flex flex-col items-center h-full"
+      style={{ backgroundColor: '#DF928E', minHeight: '100vh' }}
+    >
+      {/* Opponent grid and label */}
+      <h2 className="text-black font-bold">(OPP)</h2>
+      <div className="flex items-center">
+        <div
+          className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
+          style={{ backgroundColor: '#ffff' }}
+        >
+          {[...Array(9)].map((_, i) => (
+            <div
+              key={i}
+              className="bg-[#D9D9D9] rounded flex items-center justify-center"
+            ></div>
+          ))}
         </div>
-      )}
-      <header className="w-full max-w-md px-2 flex items-center justify-center gap-2">
-        <img src={SuperSnoo} alt="Super Snoo" className="w-8 h-8" />
-        <h1 className="text-4xl font-bold tracking-wider my-2">Word Guesser</h1>
-        <img src={SuperSnoo} alt="Super Snoo" className="w-8 h-8" />
-      </header>
-
-      <div id="board" className="mb-4">
-        {board.map((row, rowIndex) => (
-          <div
-            key={rowIndex}
-            className={`row ${shakeRowIndex === rowIndex ? 'shake' : ''} ${
-              success && currentRowIndex === rowIndex ? 'jump' : ''
-            }`}
-          >
-            {row.map((tile, tileIndex) => (
-              <div
-                key={tileIndex}
-                className={`tile ${tile.letter ? 'filled' : ''} ${tile.state !== 'initial' ? 'revealed' : ''}`}
-              >
-                <div className="front" style={{ transitionDelay: `${tileIndex * 300}ms` }}>
-                  {tile.letter}
-                </div>
-                <div
-                  className={`back ${tile.state}`}
-                  style={{
-                    transitionDelay: `${tileIndex * 300}ms`,
-                    animationDelay: `${tileIndex * 100}ms`,
-                  }}
-                >
-                  {tile.letter}
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
+        <span className="text-black font-bold">Total: 0</span>
       </div>
-      <Keyboard onKey={onKey} letterStates={letterStates} />
+      {/* Opponent Score */}
+      <div className="flex flex-row justify-between space-x-10">
+        <h2 className="text-black font-bold">0</h2>
+        <h2 className="text-black font-bold">0</h2>
+        <h2 className="text-black font-bold">0</h2>
+      </div>
+      {/* Dice area */}
+      <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-4">
+        {/* Dice with click handler and face */}
+        <div
+          id="dice"
+          className="w-12 h-12 bg-[#EAD2AC] rounded-xl flex flex-col justify-between p-2 shadow-lg cursor-pointer"
+          onClick={handleDiceClick}
+        >
+          {renderDiceFace(diceValue)}
+        </div>
+      </div>
+      {/* Player Score */}
+      <div className="flex flex-row justify-between space-x-10 mr-[8]">
+        <h2 className="text-black font-bold">0</h2>
+        <h2 className="text-black font-bold">0</h2>
+        <h2 className="text-black font-bold">0</h2>
+      </div>
+      {/* Player grid and label */}
+      <div className="flex items-center justify-center w-full">
+        <div
+          className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
+          style={{ backgroundColor: '#ffff' }}
+        >
+          {[...Array(9)].map((_, i) => (
+            <div
+              key={i}
+              className="bg-[#D9D9D9] rounded flex items-center justify-center"
+            ></div>
+          ))}
+        </div>
+        <span className="text-black font-bold">Total: 0</span>
+      </div>
+      <h2 className="text-black font-bold">(YOU)</h2>
     </div>
   );
 };
