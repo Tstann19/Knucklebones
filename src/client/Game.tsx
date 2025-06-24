@@ -10,6 +10,14 @@ export const Game: React.FC = () => {
   // Dice state: 6 is the starting face
   const [diceValue, setDiceValue] = useState(6);
 
+  // 3x3 grid state for opponent and player, each cell is null or a dice value
+  const [opponentGrid, setOpponentGrid] = useState<(number | null)[][]>(
+    Array.from({ length: 3 }, () => Array(3).fill(null))
+  );
+  const [playerGrid, setPlayerGrid] = useState<(number | null)[][]>(
+    Array.from({ length: 3 }, () => Array(3).fill(null))
+  );
+
   // Render dice face dots
   function renderDiceFace(value: number) {
     // 3x3 grid, always defined
@@ -42,10 +50,63 @@ export const Game: React.FC = () => {
     );
   }
 
+  // Render a full dice (box + face) for grid cells, matching the dice area
+  function renderDiceBox(value: number) {
+    return (
+      <div
+        className="w-12 h-12 bg-[#EAD2AC] rounded-xl flex flex-col justify-between p-2 shadow-lg"
+        style={{ minWidth: '3rem', minHeight: '3rem' }}
+      >
+        {renderDiceFace(value)}
+      </div>
+    );
+  }
+
   // Dice click handler
   function handleDiceClick() {
     const newValue = Math.floor(Math.random() * 6) + 1;
     setDiceValue(newValue);
+  }
+
+  // Helper to roll the die
+  function rollDice() {
+    return Math.floor(Math.random() * 6) + 1;
+  }
+
+  // Handle click on opponent grid column (bottom-up)
+  function handleOpponentColClick(col: number) {
+    let placed = false;
+    setOpponentGrid((prev) => {
+      const newGrid = prev.map((row) => [...row]);
+      for (let row = 2; row >= 0; row--) {
+        if (newGrid[row][col] == null) {
+          newGrid[row][col] = diceValue;
+          placed = true;
+          break;
+        }
+      }
+      return newGrid;
+    });
+    // Only roll if a die was placed
+    setTimeout(() => { if (placed) setDiceValue(rollDice()); }, 0);
+  }
+
+  // Handle click on player grid column (top-down)
+  function handlePlayerColClick(col: number) {
+    let placed = false;
+    setPlayerGrid((prev) => {
+      const newGrid = prev.map((row) => [...row]);
+      for (let row = 0; row < 3; row++) {
+        if (newGrid[row][col] == null) {
+          newGrid[row][col] = diceValue;
+          placed = true;
+          break;
+        }
+      }
+      return newGrid;
+    });
+    // Only roll if a die was placed
+    setTimeout(() => { if (placed) setDiceValue(rollDice()); }, 0);
   }
 
   return (
@@ -60,12 +121,17 @@ export const Game: React.FC = () => {
           className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
           style={{ backgroundColor: '#ffff' }}
         >
-          {[...Array(9)].map((_, i) => (
-            <div
-              key={i}
-              className="bg-[#D9D9D9] rounded flex items-center justify-center"
-            ></div>
-          ))}
+          {opponentGrid.flatMap((row, rIdx) =>
+            row.map((cell, cIdx) => (
+              <div
+                key={`${rIdx}-${cIdx}`}
+                className="bg-[#D9D9D9] rounded flex items-center justify-center cursor-pointer"
+                onClick={() => handleOpponentColClick(cIdx)}
+              >
+                {cell && renderDiceBox(cell)}
+              </div>
+            ))
+          )}
         </div>
         <span className="text-black font-bold">Total: 0</span>
       </div>
@@ -98,12 +164,17 @@ export const Game: React.FC = () => {
           className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
           style={{ backgroundColor: '#ffff' }}
         >
-          {[...Array(9)].map((_, i) => (
-            <div
-              key={i}
-              className="bg-[#D9D9D9] rounded flex items-center justify-center"
-            ></div>
-          ))}
+          {playerGrid.flatMap((row, rIdx) =>
+            row.map((cell, cIdx) => (
+              <div
+                key={`${rIdx}-${cIdx}`}
+                className="bg-[#D9D9D9] rounded flex items-center justify-center cursor-pointer"
+                onClick={() => handlePlayerColClick(cIdx)}
+              >
+                {cell && renderDiceBox(cell)}
+              </div>
+            ))
+          )}
         </div>
         <span className="text-black font-bold">Total: 0</span>
       </div>
