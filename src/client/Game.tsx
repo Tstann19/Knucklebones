@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 //import SuperSnoo from './assets/flyingSnoo.png';
 import '../client/game.css';
 
-
 export const Game: React.FC = () => {
 
   // Dice state: 6 is the starting face
