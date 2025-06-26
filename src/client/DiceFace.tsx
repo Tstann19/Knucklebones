@@ -1,6 +1,6 @@
   
   // Render dice face dots
-  export function renderDiceFace(value: number) {
+  export function DiceFace(value: number) {
     // 3x3 grid, always defined
     const grid: boolean[][] = [
       [false, false, false],

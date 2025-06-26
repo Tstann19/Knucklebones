@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DiceFace } from './DiceFace';
 import { DiceBox } from './DiceBox';
+import { GRID_SIZE } from './constants';
 //import { Keyboard } from './Keyboard';
 //import { LetterState, CheckResponse } from '../shared/types/game';
 //import SuperSnoo from './assets/flyingSnoo.png';
@@ -13,10 +14,10 @@ export const Game: React.FC = () => {
 
   // 3x3 grid state for opponent and player, each cell is null or a dice value
   const [opponentGrid, setOpponentGrid] = useState<(number | null)[][]>(
-    Array.from({ length: 3 }, () => Array(3).fill(null))
+    Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null))
   );
   const [playerGrid, setPlayerGrid] = useState<(number | null)[][]>(
-    Array.from({ length: 3 }, () => Array(3).fill(null))
+    Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null))
   );
 
   // Dice click handler
@@ -123,13 +124,13 @@ export const Game: React.FC = () => {
         >
           {playerGrid.flatMap((row, rIdx) =>
             row.map((cell, cIdx) => (
-              <div
+              <button
                 key={`${rIdx}-${cIdx}`}
                 className="bg-[#D9D9D9] rounded flex items-center justify-center cursor-pointer"
                 onClick={() => handlePlayerColClick(cIdx)}
               >
                 {cell && DiceBox(cell)}
-              </div>
+              </button>
             ))
           )}
         </div>
