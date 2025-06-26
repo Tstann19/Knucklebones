@@ -8,7 +8,7 @@ import '../client/game.css';
 export const Game: React.FC = () => {
 
   // Dice state: 6 is the starting face
-  const [diceValue, setDiceValue] = useState(rollDice);
+  const [diceValue, setDiceValue] = useState(rollDice());
 
   // 3x3 grid state for opponent and player, each cell is null or a dice value
   const [opponentGrid, setOpponentGrid] = useState<(number | null)[][]>(
@@ -20,9 +20,13 @@ export const Game: React.FC = () => {
 
   // Dice click handler
   function handleDiceClick() {
-    setDiceValue(rollDice());
+    return setDiceValue(rollDice());
   }
 
+  // Unified dice roll function
+  function rollAndSetDice() {
+    return setDiceValue(rollDice());
+  }
 
   // Handle click on opponent grid column (bottom-up)
   function handleOpponentColClick(col: number) {
@@ -36,9 +40,9 @@ export const Game: React.FC = () => {
           break;
         }
       }
+      if (placed) setDiceValue(rollDice());
       return newGrid;
     });
-    if (placed) setDiceValue(rollDice());
   }
 
   // Handle click on player grid column (top-down)
@@ -53,9 +57,9 @@ export const Game: React.FC = () => {
           break;
         }
       }
+      if (placed) setDiceValue(rollDice());
       return newGrid;
     });
-    if (placed) setDiceValue(rollDice());
   }
 
   return (
