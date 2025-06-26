@@ -18,11 +18,6 @@ export const Game: React.FC = () => {
     Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null))
   );
 
-  // Dice click handler
-  function handleDiceClick() {
-    return setDiceValue(rollDice());
-  }
-
   // Unified dice roll function
   function rollAndSetDice() {
     return setDiceValue(rollDice());
@@ -40,7 +35,7 @@ export const Game: React.FC = () => {
           break;
         }
       }
-      if (placed) setDiceValue(rollDice());
+      if (placed) rollAndSetDice();
       return newGrid;
     });
   }
@@ -57,7 +52,7 @@ export const Game: React.FC = () => {
           break;
         }
       }
-      if (placed) setDiceValue(rollDice());
+      if (placed) rollAndSetDice();
       return newGrid;
     });
   }
@@ -100,7 +95,7 @@ export const Game: React.FC = () => {
         <button
           id="dice"
           className="w-12 h-12 bg-[#EAD2AC] rounded-xl flex flex-col justify-between p-2 shadow-lg cursor-pointer"
-          onClick={handleDiceClick}
+          onClick={rollAndSetDice}
         >
           {DiceFace(diceValue)}
         </button>
