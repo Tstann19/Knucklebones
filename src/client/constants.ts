@@ -5,6 +5,11 @@ export const GRID_SIZE = 3;
 
 // Lookup table for dice faces (1-6)
 export const DICE_PATTERN = {
+  0: [
+      [false, false, false],
+      [false, false, false],
+      [false, false, false],
+    ],
     1: [
       [false, false, false],
       [false, true, false],
