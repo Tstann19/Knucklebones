@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { DiceFace } from './DiceFace';
-import { DiceBox } from './DiceBox';
 import { GRID_SIZE } from './constants';
 import { rollDice } from './rollDice.utils';
+import { GridCell } from './GridCell';
 import '../client/game.css';
 
 export const Game: React.FC = () => {
@@ -67,13 +67,13 @@ function handleGridColClick(col: number, isOpponent: boolean) {
         >
           {opponentGrid.flatMap((row, rIdx) =>
             row.map((cell, cIdx) => (
-              <div
+              <GridCell
                 key={`${rIdx}-${cIdx}`}
-                className="bg-[#D9D9D9] rounded flex items-center justify-center cursor-pointer"
-                onClick={() => handleGridColClick(cIdx, true)}
-              >
-                {cell !== null && <DiceBox value={cell} />}
-              </div>
+                rIdx={rIdx}
+                cIdx={cIdx}
+                cell={cell}
+                onClick={(col) => handleGridColClick(col, true)}
+              />
             ))
           )}
         </div>
@@ -110,13 +110,13 @@ function handleGridColClick(col: number, isOpponent: boolean) {
         >
           {playerGrid.flatMap((row, rIdx) =>
             row.map((cell, cIdx) => (
-              <div
+              <GridCell
                 key={`${rIdx}-${cIdx}`}
-                className="bg-[#D9D9D9] rounded flex items-center justify-center cursor-pointer"
-                onClick={() => handleGridColClick(cIdx, false)}
-              >
-                {cell !== null && <DiceBox value={cell} />}
-              </div>
+                rIdx={rIdx}
+                cIdx={cIdx}
+                cell={cell}
+                onClick={(col) => handleGridColClick(col, false)}
+              />
             ))
           )}
         </div>
