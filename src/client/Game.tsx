@@ -22,8 +22,6 @@ export const Game: React.FC = () => {
   function rollAndSetDice() {
     return setDiceValue(rollDice());
   }
-
-  // Handle click on opponent grid column (bottom-up)
   
 // Unified handler for both grids
 function handleGridColClick(col: number, isOpponent: boolean) {
@@ -69,10 +67,8 @@ function handleGridColClick(col: number, isOpponent: boolean) {
             row.map((cell, cIdx) => (
               <GridCell
                 key={`${rIdx}-${cIdx}`}
-                rIdx={rIdx}
-                cIdx={cIdx}
                 cell={cell}
-                onClick={(col) => handleGridColClick(col, true)}
+                onClick={() => handleGridColClick(cIdx, true)}
               />
             ))
           )}
@@ -112,10 +108,8 @@ function handleGridColClick(col: number, isOpponent: boolean) {
             row.map((cell, cIdx) => (
               <GridCell
                 key={`${rIdx}-${cIdx}`}
-                rIdx={rIdx}
-                cIdx={cIdx}
                 cell={cell}
-                onClick={(col) => handleGridColClick(col, false)}
+                onClick={() => handleGridColClick(cIdx, false)}
               />
             ))
           )}
