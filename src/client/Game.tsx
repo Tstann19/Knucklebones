@@ -1,52 +1,55 @@
 import React, { useState } from 'react';
-//import { Keyboard } from './Keyboard';
-//import { LetterState, CheckResponse } from '../shared/types/game';
-//import SuperSnoo from './assets/flyingSnoo.png';
+import { DiceFace } from './DiceFace';
+import { GRID_SIZE } from './constants';
+import { rollDice } from './rollDice.utils';
+import { GridCell } from './GridCell';
 import '../client/game.css';
-
 
 export const Game: React.FC = () => {
 
   // Dice state: 6 is the starting face
-  const [diceValue, setDiceValue] = useState(6);
+  const [diceValue, setDiceValue] = useState(rollDice());
 
-  // Render dice face dots
-  function renderDiceFace(value: number) {
-    // 3x3 grid, always defined
-    const grid: boolean[][] = [
-      [false, false, false],
-      [false, false, false],
-      [false, false, false],
-    ];
-    if (value === 1) grid[1][1] = true;
-    else if (value === 2) { grid[0]![0] = true; grid[2]![2] = true; }
-    else if (value === 3) { grid[0]![0] = true; grid[1]![1] = true; grid[2]![2] = true; }
-    else if (value === 4) { grid[0]![0] = true; grid[0]![2] = true; grid[2]![0] = true; grid[2]![2] = true; }
-    else if (value === 5) { grid[0]![0] = true; grid[0]![2] = true; grid[1]![1] = true; grid[2]![0] = true; grid[2]![2] = true; }
-    else if (value === 6) {
-      grid[0]![0] = true; grid[1]![0] = true; grid[2]![0] = true; // left column
-      grid[0]![2] = true; grid[1]![2] = true; grid[2]![2] = true; // right column
+  // 3x3 grid state for opponent and player, each cell is null or a dice value
+  const [opponentGrid, setOpponentGrid] = useState<(number | null)[][]>(
+    Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null))
+  );
+  const [playerGrid, setPlayerGrid] = useState<(number | null)[][]>(
+    Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null))
+  );
+
+  // Unified dice roll function
+  function rollAndSetDice() {
+    return setDiceValue(rollDice());
+  }
+  
+// Unified handler for both grids
+function handleGridColClick(col: number, isOpponent: boolean) {
+  const setGrid = isOpponent ? setOpponentGrid : setPlayerGrid;
+  setGrid((prev) => {
+    const newGrid = prev.map((row) => [...row]);
+    if (isOpponent) {
+      // Opponent grid: fill from bottom-up
+      for (let row = GRID_SIZE - 1; row >= 0; row--) {
+        if (newGrid[row]?.[col] == null) {
+          newGrid[row][col] = diceValue;
+          rollAndSetDice();
+          break;
+        }
+      }
+    } else {
+      // Player grid: fill from top-down
+      for (let row = 0; row < GRID_SIZE; row++) {
+        if (newGrid[row]?.[col] == null) {
+          newGrid[row][col] = diceValue;
+          rollAndSetDice();
+          break;
+        }
+      }
     }
-    return (
-      <div className="w-full h-full grid grid-cols-3 grid-rows-3 gap-0.5">
-        {grid.map((row, rIdx) =>
-          row.map((filled, cIdx) => (
-            <span
-              key={`${rIdx}-${cIdx}`}
-              className={`w-[10px] h-[10px] rounded-full ${filled ? 'bg-black' : ''}`}
-              style={{ display: 'inline-block' }}
-            ></span>
-          ))
-        )}
-      </div>
-    );
-  }
-
-  // Dice click handler
-  function handleDiceClick() {
-    const newValue = Math.floor(Math.random() * 6) + 1;
-    setDiceValue(newValue);
-  }
+    return newGrid;
+  });
+}
 
   return (
     <div
@@ -60,12 +63,15 @@ export const Game: React.FC = () => {
           className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
           style={{ backgroundColor: '#ffff' }}
         >
-          {[...Array(9)].map((_, i) => (
-            <div
-              key={i}
-              className="bg-[#D9D9D9] rounded flex items-center justify-center"
-            ></div>
-          ))}
+          {opponentGrid.flatMap((row, rIdx) =>
+            row.map((cell, cIdx) => (
+              <GridCell
+                key={`${rIdx}-${cIdx}`}
+                cell={cell}
+                onClick={() => handleGridColClick(cIdx, true)}
+              />
+            ))
+          )}
         </div>
         <span className="text-black font-bold">Total: 0</span>
       </div>
@@ -78,13 +84,13 @@ export const Game: React.FC = () => {
       {/* Dice area */}
       <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-4">
         {/* Dice with click handler and face */}
-        <div
+        <button
           id="dice"
           className="w-12 h-12 bg-[#EAD2AC] rounded-xl flex flex-col justify-between p-2 shadow-lg cursor-pointer"
-          onClick={handleDiceClick}
+          onClick={rollAndSetDice}
         >
-          {renderDiceFace(diceValue)}
-        </div>
+          <DiceFace value={diceValue} />
+        </button>
       </div>
       {/* Player Score */}
       <div className="flex flex-row justify-between space-x-10 mr-[8]">
@@ -98,12 +104,15 @@ export const Game: React.FC = () => {
           className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
           style={{ backgroundColor: '#ffff' }}
         >
-          {[...Array(9)].map((_, i) => (
-            <div
-              key={i}
-              className="bg-[#D9D9D9] rounded flex items-center justify-center"
-            ></div>
-          ))}
+          {playerGrid.flatMap((row, rIdx) =>
+            row.map((cell, cIdx) => (
+              <GridCell
+                key={`${rIdx}-${cIdx}`}
+                cell={cell}
+                onClick={() => handleGridColClick(cIdx, false)}
+              />
+            ))
+          )}
         </div>
         <span className="text-black font-bold">Total: 0</span>
       </div>
