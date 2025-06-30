@@ -3,6 +3,7 @@ import { DiceFace } from './DiceFace';
 import { GRID_SIZE } from './constants';
 import { rollDice } from './rollDice.utils';
 import { GridCell } from './GridCell';
+import { getColumnHighlightGrid } from './columnHighlight.utils';
 import '../client/game.css';
 
 export const Game: React.FC = () => {
@@ -51,6 +52,10 @@ function handleGridColClick(col: number, isOpponent: boolean) {
   });
 }
 
+  // Compute highlight grids for both player and opponent
+  const playerHighlight = getColumnHighlightGrid(playerGrid);
+  const opponentHighlight = getColumnHighlightGrid(opponentGrid);
+
   return (
     <div
       className="flex flex-col items-center h-full"
@@ -69,6 +74,7 @@ function handleGridColClick(col: number, isOpponent: boolean) {
                 key={`${rIdx}-${cIdx}`}
                 cell={cell}
                 onClick={() => handleGridColClick(cIdx, true)}
+                highlight={opponentHighlight[rIdx]?.[cIdx]}
               />
             ))
           )}
@@ -110,6 +116,7 @@ function handleGridColClick(col: number, isOpponent: boolean) {
                 key={`${rIdx}-${cIdx}`}
                 cell={cell}
                 onClick={() => handleGridColClick(cIdx, false)}
+                highlight={playerHighlight[rIdx]?.[cIdx]}
               />
             ))
           )}
