@@ -4,6 +4,7 @@ import { GRID_SIZE } from './constants';
 import { rollDice } from './rollDice.utils';
 import { GridCell } from './GridCell';
 import { getColumnHighlightGrid } from './columnHighlight.utils';
+import { destroyInPlayerGrid, destroyInOpponentGrid } from './destroyDiceInColumn';
 import '../client/game.css';
 
 export const Game: React.FC = () => {
@@ -34,6 +35,7 @@ function handleGridColClick(col: number, isOpponent: boolean) {
       for (let row = GRID_SIZE - 1; row >= 0; row--) {
         if (newGrid[row]?.[col] == null) {
           newGrid[row][col] = diceValue;
+          destroyInPlayerGrid(diceValue, col, setPlayerGrid);
           rollAndSetDice();
           break;
         }
@@ -43,6 +45,7 @@ function handleGridColClick(col: number, isOpponent: boolean) {
       for (let row = 0; row < GRID_SIZE; row++) {
         if (newGrid[row]?.[col] == null) {
           newGrid[row][col] = diceValue;
+          destroyInOpponentGrid(diceValue, col, setOpponentGrid);
           rollAndSetDice();
           break;
         }
