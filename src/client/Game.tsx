@@ -4,7 +4,7 @@ import { GRID_SIZE } from './constants';
 import { rollDice } from './rollDice.utils';
 import { GridCell } from './GridCell';
 import { getColumnHighlightGrid } from './columnHighlight.utils';
-import { destroyInPlayerGrid, destroyInOpponentGrid } from './destroyDiceInColumn';
+import { destroyInGrid } from './destroyDiceInColumn';
 import '../client/game.css';
 
 export const Game: React.FC = () => {
@@ -27,32 +27,37 @@ export const Game: React.FC = () => {
   
 // Unified handler for both grids
 function handleGridColClick(col: number, isOpponent: boolean) {
-  const setGrid = isOpponent ? setOpponentGrid : setPlayerGrid;
-  setGrid((prev) => {
-    const newGrid = prev.map((row) => [...row]);
-    if (isOpponent) {
-      // Opponent grid: fill from bottom-up
-      for (let row = GRID_SIZE - 1; row >= 0; row--) {
-        if (newGrid[row]?.[col] == null) {
-          newGrid[row][col] = diceValue;
-          destroyInPlayerGrid(diceValue, col, setPlayerGrid);
-          rollAndSetDice();
-          break;
-        }
-      }
-    } else {
-      // Player grid: fill from top-down
+  if (isOpponent) {
+    // Place in opponent grid (top-down)
+    setOpponentGrid((prevOppGrid) => {
+      const newOppGrid = prevOppGrid.map((row) => [...row]);
       for (let row = 0; row < GRID_SIZE; row++) {
-        if (newGrid[row]?.[col] == null) {
-          newGrid[row][col] = diceValue;
-          destroyInOpponentGrid(diceValue, col, setOpponentGrid);
+        if (newOppGrid[row][col] == null) {
+          newOppGrid[row][col] = diceValue;
+          // Destroy in player grid (top-down)
+          setPlayerGrid((prevPlayerGrid) => destroyInGrid(prevPlayerGrid, col, diceValue));
           rollAndSetDice();
           break;
         }
       }
-    }
-    return newGrid;
-  });
+      return newOppGrid;
+    });
+  } else {
+    // Place in player grid (top-down)
+    setPlayerGrid((prevPlayerGrid) => {
+      const newPlayerGrid = prevPlayerGrid.map((row) => [...row]);
+      for (let row = 0; row < GRID_SIZE; row++) {
+        if (newPlayerGrid[row][col] == null) {
+          newPlayerGrid[row][col] = diceValue;
+          // Destroy in opponent grid (top-down)
+          setOpponentGrid((prevOppGrid) => destroyInGrid(prevOppGrid, col, diceValue));
+          rollAndSetDice();
+          break;
+        }
+      }
+      return newPlayerGrid;
+    });
+  }
 }
 
   // Calculate column scores based on the described point system
