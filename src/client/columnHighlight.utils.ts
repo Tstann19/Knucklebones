@@ -1,8 +1,8 @@
 // Returns a 2D array of highlight types: 'none' | 'pair' | 'triple'
-import type { HighlightType } from './types';
+import type { HighlightType, DiceGrid } from './types';
 import { countUniqueValues, mapColumns, mapCells } from './gridFunctions.utils';
 
-export function getColumnHighlightGrid(grid: (number | null)[][]): HighlightType[][] {
+export function getColumnHighlightGrid(grid: DiceGrid): HighlightType[][] {
   const valueCountsByColumn  = mapColumns(grid, (col) => countUniqueValues(col))
 
   const highlightGrid = mapCells(grid, (cell, _, cIdx) => {
