@@ -1,34 +1,39 @@
 // Returns a 2D array of highlight types: 'none' | 'pair' | 'triple'
-export type HighlightType = 'none' | 'pair' | 'triple';
-export function getColumnHighlightGrid(grid: (number | null)[][]): HighlightType[][] {
-  const numRows = grid.length;
-  const numCols = grid[0]?.length || 0;
-  // Initialize highlight grid
-  const highlight: HighlightType[][] = Array.from({ length: numRows }, () => Array(numCols).fill('none'));
+import type { HighlightType } from './types';
 
-  for (let col = 0; col < numCols; col++) {
-    // Count occurrences of each dice face in this column
-    const faceCount: Record<number, number[]> = {};
-    for (let row = 0; row < numRows; row++) {
-      const rowArr = grid[row];
-      if (rowArr && typeof rowArr[col] === 'number') {
-        const val = rowArr[col] as number;
-        if (!faceCount[val]) faceCount[val] = [];
-        faceCount[val].push(row);
-      }
+// Helper: for each column, count occurrences of each value
+function countUniqueValues(col: (number | null)[]): Record<number, number> {
+  const counts: Record<number, number> = {};
+  col.forEach(val => {
+    if (typeof val === 'number') {
+      counts[val] = (counts[val] || 0) + 1;
     }
-    // For each face, if it appears 2 or 3 times, highlight those dice
-    Object.values(faceCount).forEach((rows) => {
-      if (rows.length === 2) {
-        rows.forEach(row => {
-          if (highlight[row]) highlight[row][col] = 'pair';
-        });
-      } else if (rows.length === 3) {
-        rows.forEach(row => {
-          if (highlight[row]) highlight[row][col] = 'triple';
-        });
-      }
-    });
-  }
-  return highlight;
+  });
+  return counts;
+}
+
+// Helper: map columns of a 2D grid
+function mapColumns<T, R>(grid: T[][], fn: (col: T[]) => R): R[] {
+  const numCols = grid[0]?.length || 0;
+  return Array.from({ length: numCols }, (_, cIdx) =>
+    fn(grid.map(row => row[cIdx]).filter((cell): cell is T => cell !== undefined))
+  );
+}
+
+// Helper: map cells of a 2D grid
+function mapCells<T, R>(grid: T[][], fn: (cell: T, rIdx: number, cIdx: number) => R): R[][] {
+  return grid.map((row, rIdx) => row.map((cell, cIdx) => fn(cell, rIdx, cIdx)));
+}
+
+export function getColumnHighlightGrid(grid: (number | null)[][]): HighlightType[][] {
+  const valueCountsByColumn  = mapColumns(grid, (col) => countUniqueValues(col))
+
+  const highlightGrid = mapCells(grid, (cell, _, cIdx) => {
+    if (cell === null) return 'none';
+    const valueCount = valueCountsByColumn[cIdx]?.[cell];
+    if (valueCount === 3) return 'triple';
+    if (valueCount === 2) return 'pair';
+    return 'none';
+  });
+  return highlightGrid;
 }
