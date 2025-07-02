@@ -3,8 +3,9 @@ import { DiceFace } from './DiceFace';
 import { GRID_SIZE } from './constants';
 import { rollDice } from './rollDice.utils';
 import { GridCell } from './GridCell';
-import { getColumnHighlightGrid } from './columnHighlight.utils';
+import { getColumnHighlightGrid} from './columnHighlight.utils';
 import { destroyInGrid } from './destroyDiceInColumn';
+import type { DiceGrid } from './types';
 import '../client/game.css';
 
 export const Game: React.FC = () => {
@@ -13,10 +14,10 @@ export const Game: React.FC = () => {
   const [diceValue, setDiceValue] = useState(rollDice());
 
   // 3x3 grid state for opponent and player, each cell is null or a dice value
-  const [opponentGrid, setOpponentGrid] = useState<(number | null)[][]>(
+  const [opponentGrid, setOpponentGrid] = useState<DiceGrid>(
     Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null))
   );
-  const [playerGrid, setPlayerGrid] = useState<(number | null)[][]>(
+  const [playerGrid, setPlayerGrid] = useState<DiceGrid>(
     Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null))
   );
 
@@ -27,41 +28,26 @@ export const Game: React.FC = () => {
   
 // Unified handler for both grids
 function handleGridColClick(col: number, isOpponent: boolean) {
-  if (isOpponent) {
+  const setGrid = isOpponent ? setOpponentGrid : setPlayerGrid;
+  const setOppositeGrid = isOpponent ? setPlayerGrid : setOpponentGrid;
     // Place in opponent grid (top-down)
-    setOpponentGrid((prevOppGrid) => {
-      const newOppGrid = prevOppGrid.map((row) => [...row]);
+    setGrid((prevGrid) => {
+      const newGrid = prevGrid.map((row) => [...row]);
       for (let row = 0; row < GRID_SIZE; row++) {
-        if (newOppGrid[row][col] == null) {
-          newOppGrid[row][col] = diceValue;
+        if (newGrid[row][col] == null) {
+          newGrid[row][col] = diceValue;
           // Destroy in player grid (top-down)
-          setPlayerGrid((prevPlayerGrid) => destroyInGrid(prevPlayerGrid, col, diceValue));
+          setOppositeGrid((prevOppGrid) => destroyInGrid(prevOppGrid, col, diceValue));
           rollAndSetDice();
           break;
         }
       }
-      return newOppGrid;
+      return newGrid;
     });
-  } else {
-    // Place in player grid (top-down)
-    setPlayerGrid((prevPlayerGrid) => {
-      const newPlayerGrid = prevPlayerGrid.map((row) => [...row]);
-      for (let row = 0; row < GRID_SIZE; row++) {
-        if (newPlayerGrid[row][col] == null) {
-          newPlayerGrid[row][col] = diceValue;
-          // Destroy in opponent grid (top-down)
-          setOpponentGrid((prevOppGrid) => destroyInGrid(prevOppGrid, col, diceValue));
-          rollAndSetDice();
-          break;
-        }
-      }
-      return newPlayerGrid;
-    });
-  }
 }
 
   // Calculate column scores based on the described point system
-  function getColumnScores(grid: (number | null)[][]): number[] {
+  function getColumnScores(grid: DiceGrid): number[] {
     const scores: number[] = [];
     for (let col = 0; col < GRID_SIZE; col++) {
       // Count dice faces in this column
@@ -89,9 +75,11 @@ function handleGridColClick(col: number, isOpponent: boolean) {
     return scores;
   }
 
+  const opponentGridToRender = opponentGrid.toReversed();
   // Compute highlight grids for both player and opponent
   const playerHighlight = getColumnHighlightGrid(playerGrid);
-  const opponentHighlight = getColumnHighlightGrid(opponentGrid);
+  const opponentHighlight = getColumnHighlightGrid(opponentGridToRender);
+
   // Compute column scores
   const playerColScores = getColumnScores(playerGrid);
   const opponentColScores = getColumnScores(opponentGrid);
@@ -108,7 +96,7 @@ function handleGridColClick(col: number, isOpponent: boolean) {
           className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
           style={{ backgroundColor: '#ffff' }}
         >
-          {opponentGrid.flatMap((row, rIdx) =>
+          {opponentGridToRender.flatMap((row, rIdx) =>
             row.map((cell, cIdx) => (
               <GridCell
                 key={`${rIdx}-${cIdx}`}
