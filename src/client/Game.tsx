@@ -6,6 +6,7 @@ import { GridCell } from './GridCell';
 import { getColumnHighlightGrid} from './columnHighlight.utils';
 import { destroyInGrid } from './destroyDiceInColumn';
 import type { DiceGrid } from './types';
+import { mapColumns, countUniqueValues} from './gridFunctions.utils';
 import '../client/game.css';
 
 export const Game: React.FC = () => {
@@ -45,34 +46,17 @@ function handleGridColClick(col: number, isOpponent: boolean) {
       return newGrid;
     });
 }
-
-  // Calculate column scores based on the described point system
+  
+  // Returns an array of scores for each column
   function getColumnScores(grid: DiceGrid): number[] {
-    const scores: number[] = [];
-    for (let col = 0; col < GRID_SIZE; col++) {
-      // Count dice faces in this column
-      const faceMap: Record<number, number[]> = {};
-      for (let row = 0; row < GRID_SIZE; row++) {
-        const val = grid[row]?.[col];
-        if (typeof val === 'number') {
-          if (!faceMap[val]) faceMap[val] = [];
-          faceMap[val].push(row);
-        }
-      }
-      // For each face, if it appears 2+ times, sum and multiply
-      let colScore = 0;
-      Object.entries(faceMap).forEach(([faceStr, rows]) => {
+    const valueCountsByColumn = mapColumns(grid, (col) => countUniqueValues(col));
+    
+    return valueCountsByColumn.map(counts =>
+      Object.entries(counts).reduce((score, [faceStr, count]) => {
         const face = Number(faceStr);
-        if (rows.length >= 2) {
-          const sum = face * rows.length;
-          colScore += sum * rows.length;
-        } else if (rows.length === 1) {
-          colScore += face;
-        }
-      });
-      scores.push(colScore);
-    }
-    return scores;
+        return score + (count >= 2 ? face * count * count : face * count);
+      }, 0)
+    );
   }
 
   const opponentGridToRender = opponentGrid.toReversed();
