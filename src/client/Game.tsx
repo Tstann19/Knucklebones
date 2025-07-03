@@ -3,6 +3,10 @@ import { DiceFace } from './DiceFace';
 import { GRID_SIZE } from './constants';
 import { rollDice } from './rollDice.utils';
 import { GridCell } from './GridCell';
+import { getColumnHighlightGrid} from './columnHighlight.utils';
+import { destroyInGrid } from './destroyDiceInColumn';
+import type { DiceGrid } from './types';
+import { getColumnScores } from './getScores';
 import '../client/game.css';
 
 export const Game: React.FC = () => {
@@ -11,10 +15,10 @@ export const Game: React.FC = () => {
   const [diceValue, setDiceValue] = useState(rollDice());
 
   // 3x3 grid state for opponent and player, each cell is null or a dice value
-  const [opponentGrid, setOpponentGrid] = useState<(number | null)[][]>(
+  const [opponentGrid, setOpponentGrid] = useState<DiceGrid>(
     Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null))
   );
-  const [playerGrid, setPlayerGrid] = useState<(number | null)[][]>(
+  const [playerGrid, setPlayerGrid] = useState<DiceGrid>(
     Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null))
   );
 
@@ -26,30 +30,31 @@ export const Game: React.FC = () => {
 // Unified handler for both grids
 function handleGridColClick(col: number, isOpponent: boolean) {
   const setGrid = isOpponent ? setOpponentGrid : setPlayerGrid;
-  setGrid((prev) => {
-    const newGrid = prev.map((row) => [...row]);
-    if (isOpponent) {
-      // Opponent grid: fill from bottom-up
-      for (let row = GRID_SIZE - 1; row >= 0; row--) {
-        if (newGrid[row]?.[col] == null) {
-          newGrid[row][col] = diceValue;
-          rollAndSetDice();
-          break;
-        }
-      }
-    } else {
-      // Player grid: fill from top-down
+  const setOppositeGrid = isOpponent ? setPlayerGrid : setOpponentGrid;
+    // Place in opponent grid (top-down)
+    setGrid((prevGrid) => {
+      const newGrid = prevGrid.map((row) => [...row]);
       for (let row = 0; row < GRID_SIZE; row++) {
-        if (newGrid[row]?.[col] == null) {
+        if (newGrid[row][col] == null) {
           newGrid[row][col] = diceValue;
+          // Destroy in player grid (top-down)
+          setOppositeGrid((prevOppGrid) => destroyInGrid(prevOppGrid, col, diceValue));
           rollAndSetDice();
           break;
         }
       }
-    }
-    return newGrid;
-  });
-}
+      return newGrid;
+    });
+}  
+
+  const opponentGridToRender = opponentGrid.toReversed();
+  // Compute highlight grids for both player and opponent
+  const playerHighlight = getColumnHighlightGrid(playerGrid);
+  const opponentHighlight = getColumnHighlightGrid(opponentGridToRender);
+
+  // Compute column scores
+  const playerColScores = getColumnScores(playerGrid);
+  const opponentColScores = getColumnScores(opponentGrid);
 
   return (
     <div
@@ -63,23 +68,24 @@ function handleGridColClick(col: number, isOpponent: boolean) {
           className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
           style={{ backgroundColor: '#ffff' }}
         >
-          {opponentGrid.flatMap((row, rIdx) =>
+          {opponentGridToRender.flatMap((row, rIdx) =>
             row.map((cell, cIdx) => (
               <GridCell
                 key={`${rIdx}-${cIdx}`}
                 cell={cell}
                 onClick={() => handleGridColClick(cIdx, true)}
+                highlight={opponentHighlight[rIdx]?.[cIdx]}
               />
             ))
           )}
         </div>
-        <span className="text-black font-bold">Total: 0</span>
+        <span className="text-black font-bold">Total: {opponentColScores.reduce((a, b) => a + b, 0)}</span>
       </div>
       {/* Opponent Score */}
       <div className="flex flex-row justify-between space-x-10">
-        <h2 className="text-black font-bold">0</h2>
-        <h2 className="text-black font-bold">0</h2>
-        <h2 className="text-black font-bold">0</h2>
+        {opponentColScores.map((score, idx) => (
+          <h2 key={idx} className="text-black font-bold">{score}</h2>
+        ))}
       </div>
       {/* Dice area */}
       <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-4">
@@ -94,9 +100,9 @@ function handleGridColClick(col: number, isOpponent: boolean) {
       </div>
       {/* Player Score */}
       <div className="flex flex-row justify-between space-x-10 mr-[8]">
-        <h2 className="text-black font-bold">0</h2>
-        <h2 className="text-black font-bold">0</h2>
-        <h2 className="text-black font-bold">0</h2>
+        {playerColScores.map((score, idx) => (
+          <h2 key={idx} className="text-black font-bold">{score}</h2>
+        ))}
       </div>
       {/* Player grid and label */}
       <div className="flex items-center justify-center w-full">
@@ -110,11 +116,12 @@ function handleGridColClick(col: number, isOpponent: boolean) {
                 key={`${rIdx}-${cIdx}`}
                 cell={cell}
                 onClick={() => handleGridColClick(cIdx, false)}
+                highlight={playerHighlight[rIdx]?.[cIdx]}
               />
             ))
           )}
         </div>
-        <span className="text-black font-bold">Total: 0</span>
+        <span className="text-black font-bold">Total: {playerColScores.reduce((a, b) => a + b, 0)}</span>
       </div>
       <h2 className="text-black font-bold">(YOU)</h2>
     </div>
