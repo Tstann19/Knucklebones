@@ -1,12 +1,14 @@
+import { GameOverScreen } from './gameOver';
 import React, { useState } from 'react';
 import { DiceFace } from './DiceFace';
-import { GRID_SIZE } from './constants';
+import { GRID_SIZE, nullBoard } from './constants';
 import { rollDice } from './rollDice.utils';
 import { GridCell } from './GridCell';
 import { getColumnHighlightGrid} from './columnHighlight.utils';
 import { destroyInGrid } from './destroyDiceInColumn';
 import type { DiceGrid } from './types';
 import { getColumnScores } from './getScores';
+import { isGridFull } from './gridFunctions.utils';
 import '../client/game.css';
 
 export const Game: React.FC = () => {
@@ -15,17 +17,13 @@ export const Game: React.FC = () => {
   const [diceValue, setDiceValue] = useState(rollDice());
 
   // 3x3 grid state for opponent and player, each cell is null or a dice value
-  const [opponentGrid, setOpponentGrid] = useState<DiceGrid>(
-    Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null))
-  );
-  const [playerGrid, setPlayerGrid] = useState<DiceGrid>(
-    Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null))
-  );
+  const [opponentGrid, setOpponentGrid] = useState<DiceGrid>(nullBoard);
+  const [playerGrid, setPlayerGrid] = useState<DiceGrid>(nullBoard);
 
   // Helper to reset the game
   function handlePlayAgain() {
-    setOpponentGrid(Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null)));
-    setPlayerGrid(Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null)));
+    setOpponentGrid(nullBoard);
+    setPlayerGrid(nullBoard);
     setDiceValue(rollDice());
   }
 
@@ -53,17 +51,8 @@ function handleGridColClick(col: number, isOpponent: boolean) {
       return newGrid;
     });
 }  
-  function isGridFull(grid: DiceGrid) {
-    return grid.every(row => row.every(cell => cell !== null));
-  }
-  const gameOver = isGridFull(playerGrid) || isGridFull(opponentGrid);
-  // Helper to determine win/lose
-  function getWinMessage() {
-    const playerTotal = playerColScores.reduce((a: number, b: number) => a + b, 0);
-    const opponentTotal = opponentColScores.reduce((a: number, b: number) => a + b, 0);
-    return playerTotal > opponentTotal ? 'YOU WIN' : 'YOU LOSE';
-  }
 
+  const gameOver = isGridFull(playerGrid) || isGridFull(opponentGrid);
   const opponentGridToRender = opponentGrid.toReversed();
   // Compute highlight grids for both player and opponent
   const playerHighlight = getColumnHighlightGrid(playerGrid);
@@ -73,25 +62,20 @@ function handleGridColClick(col: number, isOpponent: boolean) {
   const playerColScores = getColumnScores(playerGrid);
   const opponentColScores = getColumnScores(opponentGrid);
 
+  const playerTotal = playerColScores.reduce((a: number, b: number) => a + b, 0);
+  const opponentTotal = opponentColScores.reduce((a: number, b: number) => a + b, 0);
+
   return (
     <div
       className="bg-[#DF928E] flex flex-col items-center h-full"
     > 
       {/* Show game over message if game is over */}
       {gameOver && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-auto z-50">
-          <div className="bg-grey w-full flex justify-center">
-            <div className="flex flex-col items-center justify-center w-full h-25 bg-[#D1DEDE] rounded-3xl shadow-md">
-              <span className="mt-2 mx-6 text-4xl font-bold text-black select-none">{getWinMessage()}</span>
-              <button
-                className="my-2 px-6 py-2 bg-[#ffffff] text-black font-bold rounded-full shadow hover:bg-[#E5E5E5] transition"
-                onClick={handlePlayAgain}
-              >
-                Play Again
-              </button>
-            </div>
-          </div>
-        </div>
+        <GameOverScreen
+          playerTotal={playerTotal}
+          opponentTotal={opponentTotal}
+          onPlayAgain={handlePlayAgain}
+        />
       )}
       {/* Opponent grid and label */}
       <h2 className="text-black font-bold">(OPP)</h2>
@@ -111,7 +95,7 @@ function handleGridColClick(col: number, isOpponent: boolean) {
             ))
           )}
         </div>
-        <span className="text-black font-bold">Total: {opponentColScores.reduce((a, b) => a + b, 0)}</span>
+        <span className="text-black font-bold">Total: {opponentTotal}</span>
       </div>
       {/* Opponent Score */}
       <div className="flex flex-row justify-between space-x-10">
@@ -152,8 +136,8 @@ function handleGridColClick(col: number, isOpponent: boolean) {
               />
             ))
           )}
-        </div>
-        <span className="text-black font-bold">Total: {playerColScores.reduce((a, b) => a + b, 0)}</span>
+          </div>
+          <span className="text-black font-bold">Total: {playerTotal}</span>
       </div>
       <h2 className="text-black font-bold">(YOU)</h2>
     </div>
