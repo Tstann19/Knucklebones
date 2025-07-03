@@ -1,3 +1,4 @@
+import { DiceGrid } from './types';
 
 // Helper: for each column, count occurrences of each value
 export function countUniqueValues(col: (number | null)[]): Record<number, number> {
@@ -21,4 +22,9 @@ export function mapColumns<T, R>(grid: T[][], fn: (col: T[]) => R): R[] {
 // Helper: map cells of a 2D grid
 export function mapCells<T, R>(grid: T[][], fn: (cell: T, rIdx: number, cIdx: number) => R): R[][] {
   return grid.map((row, rIdx) => row.map((cell, cIdx) => fn(cell, rIdx, cIdx)));
+}
+
+// Check if the grid is full (no null values)
+export function isGridFull(grid: DiceGrid) {
+  return grid.every(row => row.every(cell => cell !== null));
 }
