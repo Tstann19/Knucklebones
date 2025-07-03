@@ -42,5 +42,7 @@ export const DICE_PATTERN = {
     ],
   } as const;
 
-//Represents an empty board (3x3 grid) where all cells are null.
-export const nullBoard = Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null));
+// Returns an empty board (3x3 grid) where all cells are null.
+export function getNullBoard() {
+  return Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => null));
+}

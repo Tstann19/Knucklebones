@@ -1,7 +1,7 @@
 import { GameOverScreen } from './gameOver';
 import React, { useState } from 'react';
 import { DiceFace } from './DiceFace';
-import { GRID_SIZE, nullBoard } from './constants';
+import { GRID_SIZE, getNullBoard } from './constants';
 import { rollDice } from './rollDice.utils';
 import { GridCell } from './GridCell';
 import { getColumnHighlightGrid} from './columnHighlight.utils';
@@ -17,13 +17,13 @@ export const Game: React.FC = () => {
   const [diceValue, setDiceValue] = useState(rollDice());
 
   // 3x3 grid state for opponent and player, each cell is null or a dice value
-  const [opponentGrid, setOpponentGrid] = useState<DiceGrid>(nullBoard);
-  const [playerGrid, setPlayerGrid] = useState<DiceGrid>(nullBoard);
+  const [opponentGrid, setOpponentGrid] = useState<DiceGrid>(getNullBoard());
+  const [playerGrid, setPlayerGrid] = useState<DiceGrid>(getNullBoard());
 
   // Helper to reset the game
   function handlePlayAgain() {
-    setOpponentGrid(nullBoard);
-    setPlayerGrid(nullBoard);
+    setOpponentGrid(getNullBoard());
+    setPlayerGrid(getNullBoard());
     setDiceValue(rollDice());
   }
 
