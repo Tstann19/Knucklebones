@@ -6,7 +6,7 @@ import { GridCell } from './GridCell';
 import { getColumnHighlightGrid} from './columnHighlight.utils';
 import { destroyInGrid } from './destroyDiceInColumn';
 import type { DiceGrid } from './types';
-import { mapColumns, countUniqueValues} from './gridFunctions.utils';
+import { getColumnScores } from './getScores';
 import '../client/game.css';
 
 export const Game: React.FC = () => {
@@ -45,19 +45,7 @@ function handleGridColClick(col: number, isOpponent: boolean) {
       }
       return newGrid;
     });
-}
-  
-  // Returns an array of scores for each column
-  function getColumnScores(grid: DiceGrid): number[] {
-    const valueCountsByColumn = mapColumns(grid, (col) => countUniqueValues(col));
-    
-    return valueCountsByColumn.map(counts =>
-      Object.entries(counts).reduce((score, [faceStr, count]) => {
-        const face = Number(faceStr);
-        return score + (count >= 2 ? face * count * count : face * count);
-      }, 0)
-    );
-  }
+}  
 
   const opponentGridToRender = opponentGrid.toReversed();
   // Compute highlight grids for both player and opponent
