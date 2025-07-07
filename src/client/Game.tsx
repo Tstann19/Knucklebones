@@ -97,7 +97,7 @@ function handleGridColClick(col: number, isOpponent: boolean) {
       </h2>
       <div className="flex items-center">
         <div
-          className={`bg-[#ffff] grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8 transition-colors duration-200 border-6 ${showOpponentTurn ? 'border-[#D1DEDE]' : 'border-transparent'}`}
+          className={`bg-[#ffff] grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8 transition-colors duration-200 shadow-md ${showOpponentTurn ? 'shadow-[#DF3B57] opacity-100' : 'shadow-transparent opacity-75'}`}
         >
           {opponentGridToRender.flatMap((row, rIdx) =>
             row.map((cell, cIdx) => (
@@ -138,7 +138,7 @@ function handleGridColClick(col: number, isOpponent: boolean) {
       {/* Player grid and label */}
       <div className="flex items-center justify-center w-full">
         <div
-          className={`bg-[#ffff] grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8 transition-colors duration-200 border-6 ${showPlayerTurn ? 'border-[#D1DEDE]' : 'border-transparent'}`}
+          className={`bg-[#ffff] grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8 transition-colors duration-200 shadow-md ${showPlayerTurn ? 'shadow-[#DF3B57] opacity-100' : 'shadow-transparent opacity-75'}`}
         >
           {playerGrid.flatMap((row, rIdx) =>
             row.map((cell, cIdx) => (
