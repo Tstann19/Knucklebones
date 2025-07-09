@@ -10,6 +10,14 @@ import type { DiceGrid } from './types';
 import { getColumnScores } from './getScores';
 import { isGridFull } from './gridFunctions.utils';
 import '../client/game.css';
+import { GridDisplay } from './gridDisplay';
+
+// Represents the game states
+enum GameState {
+  PlayerTurn = 'PLAYER_TURN',
+  OpponentTurn = 'OPPONENT_TURN',
+  GameOver = 'GAME_OVER',
+}
 
 export const Game: React.FC = () => {
 
@@ -20,11 +28,15 @@ export const Game: React.FC = () => {
   const [opponentGrid, setOpponentGrid] = useState<DiceGrid>(getNullBoard());
   const [playerGrid, setPlayerGrid] = useState<DiceGrid>(getNullBoard());
 
+  // Track the current game state (whose turn)
+  const [gameState, setGameState] = useState<GameState>(GameState.PlayerTurn);
+
   // Helper to reset the game
   function handlePlayAgain() {
     setOpponentGrid(getNullBoard());
     setPlayerGrid(getNullBoard());
     setDiceValue(rollDice());
+    setGameState(GameState.PlayerTurn);
   }
 
   // Unified dice roll function
@@ -32,45 +44,67 @@ export const Game: React.FC = () => {
     return setDiceValue(rollDice());
   }
   
-// Unified handler for both grids
-function handleGridColClick(col: number, isOpponent: boolean) {
-  const setGrid = isOpponent ? setOpponentGrid : setPlayerGrid;
-  const setOppositeGrid = isOpponent ? setPlayerGrid : setOpponentGrid;
-    // Place in opponent grid (top-down)
+  // Advance to next turn or end game
+  function nextTurn(newGrid: DiceGrid, _isOpponent: boolean) {
+    // Check if the just-updated grid is full
+    if (isGridFull(newGrid)) {
+      setGameState(GameState.GameOver);
+      return;
+    }
+    // Otherwise, reroll dice and switch turn
+    rollAndSetDice();
+    setGameState((prev) => prev === GameState.PlayerTurn ? GameState.OpponentTurn : GameState.PlayerTurn);
+  }
+
+  // Unified handler for both grids, enforcing turn order
+  function handleGridColClick(col: number, isOpponent: boolean) {
+    // Only allow action on the correct board for the current turn
+    if (gameState === GameState.PlayerTurn && isOpponent) return;
+    if (gameState === GameState.OpponentTurn && !isOpponent) return;
+
+    const setGrid = isOpponent ? setOpponentGrid : setPlayerGrid;
+    const setOppositeGrid = isOpponent ? setPlayerGrid : setOpponentGrid;
+
     setGrid((prevGrid) => {
       const newGrid = prevGrid.map((row) => [...row]);
       for (let row = 0; row < GRID_SIZE; row++) {
-        if (newGrid[row][col] == null) {
+        if (newGrid[row]?.[col] == null) {
           newGrid[row][col] = diceValue;
-          // Destroy in player grid (top-down)
+          // Destroy in the opposite grid (top-down)
           setOppositeGrid((prevOppGrid) => destroyInGrid(prevOppGrid, col, diceValue));
-          rollAndSetDice();
+          // Use nextTurn to handle turn logic and game over
+          nextTurn(newGrid, isOpponent);
           break;
         }
       }
       return newGrid;
     });
-}  
+  }  
 
-  const gameOver = isGridFull(playerGrid) || isGridFull(opponentGrid);
+  // Render opponent grid in reverse order (down-up)
   const opponentGridToRender = opponentGrid.toReversed();
+
   // Compute highlight grids for both player and opponent
   const playerHighlight = getColumnHighlightGrid(playerGrid);
   const opponentHighlight = getColumnHighlightGrid(opponentGridToRender);
 
-  // Compute column scores
+  // Set and Compute column scores
   const playerColScores = getColumnScores(playerGrid);
   const opponentColScores = getColumnScores(opponentGrid);
 
   const playerTotal = playerColScores.reduce((a: number, b: number) => a + b, 0);
   const opponentTotal = opponentColScores.reduce((a: number, b: number) => a + b, 0);
 
+  // If game is over, freeze turn state for highlight
+  const showPlayerTurn = gameState === GameState.PlayerTurn;
+  const showOpponentTurn = gameState === GameState.OpponentTurn;
+
   return (
     <div
       className="bg-[#DF928E] flex flex-col items-center h-full"
     > 
       {/* Show game over message if game is over */}
-      {gameOver && (
+      {gameState === GameState.GameOver && (
         <GameOverScreen
           playerTotal={playerTotal}
           opponentTotal={opponentTotal}
@@ -78,23 +112,23 @@ function handleGridColClick(col: number, isOpponent: boolean) {
         />
       )}
       {/* Opponent grid and label */}
-      <h2 className="text-black font-bold">(OPP)</h2>
+      <h2 className="font-bold text-black">
+        (OPP)
+      </h2>
       <div className="flex items-center">
-        <div
-          className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
-          style={{ backgroundColor: '#ffff' }}
-        >
+        <GridDisplay isActive={showOpponentTurn}>
           {opponentGridToRender.flatMap((row, rIdx) =>
             row.map((cell, cIdx) => (
               <GridCell
                 key={`${rIdx}-${cIdx}`}
                 cell={cell}
                 onClick={() => handleGridColClick(cIdx, true)}
+                disabled={gameState !== GameState.OpponentTurn}
                 highlight={opponentHighlight[rIdx]?.[cIdx]}
               />
             ))
           )}
-        </div>
+        </GridDisplay>
         <span className="text-black font-bold">Total: {opponentTotal}</span>
       </div>
       {/* Opponent Score */}
@@ -122,24 +156,25 @@ function handleGridColClick(col: number, isOpponent: boolean) {
       </div>
       {/* Player grid and label */}
       <div className="flex items-center justify-center w-full">
-        <div
-          className="grid grid-cols-3 grid-rows-3 gap-2 w-45 h-45 p-4 rounded-3xl mx-8"
-          style={{ backgroundColor: '#ffff' }}
-        >
+        <GridDisplay isActive={showPlayerTurn}>
           {playerGrid.flatMap((row, rIdx) =>
             row.map((cell, cIdx) => (
               <GridCell
                 key={`${rIdx}-${cIdx}`}
                 cell={cell}
                 onClick={() => handleGridColClick(cIdx, false)}
+                disabled={gameState !== GameState.PlayerTurn}
                 highlight={playerHighlight[rIdx]?.[cIdx]}
               />
             ))
           )}
-          </div>
-          <span className="text-black font-bold">Total: {playerTotal}</span>
+        </GridDisplay>
+        <span className="text-black font-bold">Total: {playerTotal}</span>
       </div>
-      <h2 className="text-black font-bold">(YOU)</h2>
+      {/* Player label with conditional color based on turn */}
+      <h2 className="font-bold text-black">
+        (YOU)
+      </h2>
     </div>
   );
 };
