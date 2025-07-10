@@ -1,5 +1,5 @@
 import { GameOverScreen } from './gameOver';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DiceFace } from './DiceFace';
 import { GRID_SIZE, getNullBoard } from './constants';
 import { rollDice } from './rollDice.utils';
@@ -99,6 +99,32 @@ export const Game: React.FC = () => {
   const showPlayerTurn = gameState === GameState.PlayerTurn;
   const showOpponentTurn = gameState === GameState.OpponentTurn;
 
+  // Bot logic: place dice in a random available column
+  function opponentBotMove() {
+    const availableCols: number[] = [];
+    for (let col = 0; col < GRID_SIZE; col++) {
+      if (opponentGrid.some(row => row[col] == null)) {
+        availableCols.push(col);
+      }
+    }
+    if (availableCols.length > 0) {
+      const randomCol = availableCols[Math.floor(Math.random() * availableCols.length)];
+      if (typeof randomCol === 'number') {
+        handleGridColClick(randomCol, true);
+      }
+    }
+  }
+
+  // useEffect to trigger bot move when it's the opponent's turn
+  useEffect(() => {
+    if (gameState === GameState.OpponentTurn) {
+      const timeout = setTimeout(() => {
+        opponentBotMove();
+      }, 1000); // 1000ms delay for realism
+      return () => clearTimeout(timeout);
+    }
+  }, [gameState, opponentGrid]);
+
   return (
     <div
       className="bg-[#DF928E] flex flex-col items-center h-full"
@@ -122,8 +148,8 @@ export const Game: React.FC = () => {
               <GridCell
                 key={`${rIdx}-${cIdx}`}
                 cell={cell}
-                onClick={() => handleGridColClick(cIdx, true)}
-                disabled={gameState !== GameState.OpponentTurn}
+                onClick={() => {}}
+                disabled={true}
                 highlight={opponentHighlight[rIdx]?.[cIdx]}
               />
             ))
