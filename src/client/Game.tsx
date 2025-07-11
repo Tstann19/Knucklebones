@@ -100,7 +100,7 @@ export const Game: React.FC = () => {
   const showPlayerTurn = gameState === GameState.PlayerTurn;
   const showOpponentTurn = gameState === GameState.OpponentTurn;
 
-  // useEffect to trigger bot move when it's the opponent's turn
+  // useEffect for only an opponent bot
   useEffect(() => {
     if (gameState === GameState.OpponentTurn) {
       const timeout = setTimeout(() => {
@@ -111,13 +111,25 @@ export const Game: React.FC = () => {
       }, 800); // 800ms delay for realism
       return () => clearTimeout(timeout);
     }
-    // if (gameState === GameState.PlayerTurn) {
-    //   const timeout = setTimeout(() => {
-    //     playerBotMove();
-    //   }, 800); // 800ms delay for realism
-    //   return () => clearTimeout(timeout);
-    // }
+
   }, [gameState, opponentGrid]);
+
+  // useEffect for both bots
+  // useEffect(() => {
+  //   if (gameState === GameState.OpponentTurn || gameState === GameState.PlayerTurn) {
+  //     const timeout = setTimeout(() => {
+  //       // Determine which grid is the bot's and which is the opponent's
+  //       const isOpponent = gameState === GameState.OpponentTurn;
+  //       const botOwnGrid = isOpponent ? opponentGrid : playerGrid;
+  //       const botOppGrid = isOpponent ? playerGrid : opponentGrid;
+  //       const col = botMove(botOwnGrid, botOppGrid, diceValue);
+  //       if (col !== undefined) {
+  //         handleGridColClick(col, isOpponent);
+  //       }
+  //     }, 800); // 800ms delay for realism
+  //     return () => clearTimeout(timeout);
+  //   }
+  // }, [gameState, opponentGrid, playerGrid]);
 
   return (
     <div
