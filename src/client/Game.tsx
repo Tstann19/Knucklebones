@@ -11,6 +11,7 @@ import { getColumnScores } from './getScores';
 import { isGridFull } from './gridFunctions.utils';
 import '../client/game.css';
 import { GridDisplay } from './gridDisplay';
+import { botMove } from './botMove';
 
 // Represents the game states
 enum GameState {
@@ -99,93 +100,14 @@ export const Game: React.FC = () => {
   const showPlayerTurn = gameState === GameState.PlayerTurn;
   const showOpponentTurn = gameState === GameState.OpponentTurn;
 
-  // Bot logic for opponent: improved - prioritize matching own dice, then destroying player dice, else random
-  function opponentBotMove() {
-    const availableCols: number[] = [];
-    for (let col = 0; col < GRID_SIZE; col++) {
-      if (opponentGrid.some(row => row[col] == null)) {
-        availableCols.push(col);
-      }
-    }
-    if (availableCols.length === 0) return;
-
-    // 1. Try to match dice in its own board for points
-    let bestCol: number | undefined;
-    for (const col of availableCols) {
-      const emptyRow = opponentGrid.findIndex(row => row[col] == null);
-      if (emptyRow !== -1) {
-        const colVals = opponentGrid.map(row => row[col]).filter(v => v !== null);
-        if (colVals.includes(diceValue)) {
-          bestCol = col;
-          break;
-        }
-      }
-    }
-    // 2. If not, try to destroy player dice (if player has diceValue in any col)
-    if (bestCol === undefined) {
-      for (const col of availableCols) {
-        const playerColVals = playerGrid.map(row => row[col]);
-        if (playerColVals.includes(diceValue)) {
-          bestCol = col;
-          break;
-        }
-      }
-    }
-    // 3. Otherwise, pick a random available column
-    if (bestCol === undefined) {
-      bestCol = availableCols[Math.floor(Math.random() * availableCols.length)];
-    }
-    if (bestCol !== undefined) {
-      handleGridColClick(bestCol, true);
-    }
-  }
-
-  // Bot logic for player: mirrors opponent bot logic, but for playerGrid
-  // function playerBotMove() {
-  //   const availableCols: number[] = [];
-  //   for (let col = 0; col < GRID_SIZE; col++) {
-  //     if (playerGrid.some(row => row[col] == null)) {
-  //       availableCols.push(col);
-  //     }
-  //   }
-  //   if (availableCols.length === 0) return;
-
-  //   // 1. Try to destroy opponent dice (if opponent has diceValue in any col)
-  //   let bestCol: number | undefined;
-  //   for (const col of availableCols) {
-  //     const opponentColVals = opponentGrid.map(row => row[col]);
-  //     if (opponentColVals.includes(diceValue)) {
-  //       bestCol = col;
-  //       break;
-  //     }
-  //   }
-  //   // 2. If not, try to match dice in its own board for points
-  //   if (bestCol === undefined) {
-  //     for (const col of availableCols) {
-  //       const emptyRow = playerGrid.findIndex(row => row[col] == null);
-  //       if (emptyRow !== -1) {
-  //         const colVals = playerGrid.map(row => row[col]).filter(v => v !== null);
-  //         if (colVals.includes(diceValue)) {
-  //           bestCol = col;
-  //           break;
-  //         }
-  //       }
-  //     }
-  //   }
-  //   // 3. Otherwise, pick a random available column
-  //   if (bestCol === undefined) {
-  //     bestCol = availableCols[Math.floor(Math.random() * availableCols.length)];
-  //   }
-  //   if (bestCol !== undefined) {
-  //     handleGridColClick(bestCol, false);
-  //   }
-  // }
-
   // useEffect to trigger bot move when it's the opponent's turn
   useEffect(() => {
     if (gameState === GameState.OpponentTurn) {
       const timeout = setTimeout(() => {
-        opponentBotMove();
+        const col = botMove(opponentGrid, playerGrid, diceValue);
+        if (col !== undefined) {
+          handleGridColClick(col, true);
+        }
       }, 800); // 800ms delay for realism
       return () => clearTimeout(timeout);
     }
@@ -221,7 +143,7 @@ export const Game: React.FC = () => {
                 key={`${rIdx}-${cIdx}`}
                 cell={cell}
                 onClick={() => {}}
-                disabled={true}
+                disabled
                 highlight={opponentHighlight[rIdx]?.[cIdx]}
               />
             ))
