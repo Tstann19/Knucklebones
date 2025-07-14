@@ -4,7 +4,7 @@ import type { HighlightType } from './types';
 
 interface GridCellProps {
   cell: number | null;
-  onClick: () => void;
+  onClick?: () => void;
   highlight: HighlightType | undefined;
   disabled?: boolean;
 }

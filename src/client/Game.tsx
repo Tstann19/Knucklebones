@@ -1,5 +1,5 @@
 import { GameOverScreen } from './gameOver';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DiceFace } from './DiceFace';
 import { GRID_SIZE, getNullBoard } from './constants';
 import { rollDice } from './rollDice.utils';
@@ -11,6 +11,7 @@ import { getColumnScores } from './getScores';
 import { isGridFull } from './gridFunctions.utils';
 import '../client/game.css';
 import { GridDisplay } from './gridDisplay';
+import { botMove } from './botMove';
 
 // Represents the game states
 enum GameState {
@@ -99,6 +100,37 @@ export const Game: React.FC = () => {
   const showPlayerTurn = gameState === GameState.PlayerTurn;
   const showOpponentTurn = gameState === GameState.OpponentTurn;
 
+  // useEffect for only an opponent bot
+  useEffect(() => {
+    if (gameState === GameState.OpponentTurn) {
+      const timeout = setTimeout(() => {
+        const col = botMove(opponentGrid, playerGrid, diceValue);
+        if (col !== undefined) {
+          handleGridColClick(col, true);
+        }
+      }, 800); // 800ms delay for realism
+      return () => clearTimeout(timeout);
+    }
+
+  }, [gameState, opponentGrid]);
+
+  // useEffect for both bots
+  // useEffect(() => {
+  //   if (gameState === GameState.OpponentTurn || gameState === GameState.PlayerTurn) {
+  //     const timeout = setTimeout(() => {
+  //       // Determine which grid is the bot's and which is the opponent's
+  //       const isOpponent = gameState === GameState.OpponentTurn;
+  //       const botOwnGrid = isOpponent ? opponentGrid : playerGrid;
+  //       const botOppGrid = isOpponent ? playerGrid : opponentGrid;
+  //       const col = botMove(botOwnGrid, botOppGrid, diceValue);
+  //       if (col !== undefined) {
+  //         handleGridColClick(col, isOpponent);
+  //       }
+  //     }, 800); // 800ms delay for realism
+  //     return () => clearTimeout(timeout);
+  //   }
+  // }, [gameState, opponentGrid, playerGrid]);
+
   return (
     <div
       className="bg-[#DF928E] flex flex-col items-center h-full"
@@ -122,8 +154,8 @@ export const Game: React.FC = () => {
               <GridCell
                 key={`${rIdx}-${cIdx}`}
                 cell={cell}
-                onClick={() => handleGridColClick(cIdx, true)}
-                disabled={gameState !== GameState.OpponentTurn}
+                onClick={() => {}}
+                disabled
                 highlight={opponentHighlight[rIdx]?.[cIdx]}
               />
             ))
