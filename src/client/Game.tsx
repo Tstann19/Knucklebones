@@ -1,6 +1,6 @@
 import { GameOverScreen } from './gameOver';
 import React, { useState, useEffect } from 'react';
-import { DiceFace } from './DiceFace';
+import { DiceFace } from './Components/DiceFace';
 import { GRID_SIZE, getNullBoard } from './constants';
 import { rollDice } from './rollDice.utils';
 import { GridCell } from './Components/GridCell';
