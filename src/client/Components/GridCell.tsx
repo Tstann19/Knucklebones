@@ -1,6 +1,6 @@
 import React from 'react';
 import { DiceBox } from './DiceBox';
-import type { HighlightType } from './types';
+import type { HighlightType } from '../types';
 
 interface GridCellProps {
   cell: number | null;

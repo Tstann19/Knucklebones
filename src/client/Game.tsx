@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { DiceFace } from './DiceFace';
 import { GRID_SIZE, getNullBoard } from './constants';
 import { rollDice } from './rollDice.utils';
-import { GridCell } from './GridCell';
+import { GridCell } from './Components/GridCell';
 import { getColumnHighlightGrid} from './columnHighlight.utils';
 import { destroyInGrid } from './destroyDiceInColumn';
 import type { DiceGrid } from './types';
