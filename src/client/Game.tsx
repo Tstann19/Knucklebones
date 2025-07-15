@@ -159,8 +159,8 @@ export const Game: React.FC = () => {
         />
       )}
       {/* Opponent grid and label */}
-      <h2 className="font-bold text-black">
-        (OPP)
+      <h2 className="font-bold text-black mr-14 mt-1">
+        OPP
       </h2>
       <div className="flex items-center">
         <GridDisplay isActive={showOpponentTurn}>
@@ -179,9 +179,14 @@ export const Game: React.FC = () => {
         <span className="text-black font-bold">Total: {opponentTotal}</span>
       </div>
       {/* Opponent Score */}
-      <div className="flex flex-row justify-between space-x-10">
+      <div className="grid grid-cols-3 gap-1 w-fit mb-1 mr-14">
         {opponentColScores.map((score, idx) => (
-          <h2 key={idx} className="text-black font-bold">{score}</h2>
+          <h2
+            key={idx}
+            className="text-black font-bold text-center w-12" // w-12 is 3rem (48px)
+          >
+            {score}
+          </h2>
         ))}
       </div>
       {/* Dice area */}
@@ -196,9 +201,11 @@ export const Game: React.FC = () => {
         </button>
       </div>
       {/* Player Score */}
-      <div className="flex flex-row justify-between space-x-10 mr-[8]">
+      <div className="grid grid-cols-3 gap-1 w-fit mt-1 mr-14">
         {playerColScores.map((score, idx) => (
-          <h2 key={idx} className="text-black font-bold">{score}</h2>
+          <h2 key={idx} className="text-black font-bold text-center w-12">
+            {score}
+          </h2>
         ))}
       </div>
       {/* Player grid and label */}
@@ -219,8 +226,8 @@ export const Game: React.FC = () => {
         <span className="text-black font-bold">Total: {playerTotal}</span>
       </div>
       {/* Player label with conditional color based on turn */}
-      <h2 className="font-bold text-black">
-        (YOU)
+      <h2 className="font-bold text-black mr-13 mt-1">
+        YOU
       </h2>
     </div>
   );
