@@ -159,7 +159,7 @@ export const Game: React.FC = () => {
         />
       )}
       {/* Opponent grid and label */}
-      <h2 className="font-bold text-black mr-14 mt-1">
+      <h2 className="font-bold text-black mr-24 mt-2">
         OPP
       </h2>
       <div className="flex items-center">
@@ -176,10 +176,10 @@ export const Game: React.FC = () => {
             ))
           )}
         </GridDisplay>
-        <span className="text-black font-bold">Total: {opponentTotal}</span>
+        <span className="text-black font-bold w-24 text-center">Total: {opponentTotal}</span>
       </div>
       {/* Opponent Score */}
-      <div className="grid grid-cols-3 gap-1 w-fit mb-1 mr-14">
+      <div className="grid grid-cols-3 gap-1 w-fit mb-1 mr-24">
         {opponentColScores.map((score, idx) => (
           <h2
             key={idx}
@@ -190,7 +190,7 @@ export const Game: React.FC = () => {
         ))}
       </div>
       {/* Dice area */}
-      <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-4">
+      <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-2 mr-24">
         {/* Dice with click handler and face */}
         <button
           id="dice"
@@ -201,7 +201,7 @@ export const Game: React.FC = () => {
         </button>
       </div>
       {/* Player Score */}
-      <div className="grid grid-cols-3 gap-1 w-fit mt-1 mr-14">
+      <div className="grid grid-cols-3 gap-1 w-fit mt-1 mr-24">
         {playerColScores.map((score, idx) => (
           <h2 key={idx} className="text-black font-bold text-center w-12">
             {score}
@@ -223,10 +223,10 @@ export const Game: React.FC = () => {
             ))
           )}
         </GridDisplay>
-        <span className="text-black font-bold">Total: {playerTotal}</span>
+        <span className="text-black font-bold w-24 text-center">Total: {playerTotal}</span>
       </div>
       {/* Player label with conditional color based on turn */}
-      <h2 className="font-bold text-black mr-13 mt-1">
+      <h2 className="font-bold text-black mr-24 mt-1">
         YOU
       </h2>
     </div>
