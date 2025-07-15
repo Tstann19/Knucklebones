@@ -12,6 +12,7 @@ import { isGridFull } from './gridFunctions.utils';
 import '../client/game.css';
 import { GridDisplay } from './gridDisplay';
 import { botMove } from './botMove';
+import { StartScreen } from './Components/StartScreen';
 
 // Represents the game states
 enum GameState {
@@ -21,6 +22,9 @@ enum GameState {
 }
 
 export const Game: React.FC = () => {
+
+  // Add state for showing the start screen
+  const [showStartScreen, setShowStartScreen] = React.useState(true);
 
   // Dice state: 6 is the starting face
   const [diceValue, setDiceValue] = useState(rollDice());
@@ -38,6 +42,7 @@ export const Game: React.FC = () => {
     setPlayerGrid(getNullBoard());
     setDiceValue(rollDice());
     setGameState(GameState.PlayerTurn);
+    setShowStartScreen(true); // Show start screen again on replay
   }
 
   // Unified dice roll function
@@ -130,6 +135,16 @@ export const Game: React.FC = () => {
   //     return () => clearTimeout(timeout);
   //   }
   // }, [gameState, opponentGrid, playerGrid]);
+
+  // Render start screen if not started
+  if (showStartScreen) {
+    return (
+      <StartScreen
+        onPlay={() => setShowStartScreen(false)}
+        onTutorial={() => {}}
+      />
+    );
+  }
 
   return (
     <div
