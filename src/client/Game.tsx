@@ -113,7 +113,7 @@ export const Game: React.FC = () => {
         if (col !== undefined) {
           handleGridColClick(col, true);
         }
-      }, 800); // 800ms delay for realism
+      }, 1000); // 800ms delay for realism
       return () => clearTimeout(timeout);
     }
 
