@@ -13,6 +13,9 @@ import '../client/game.css';
 import { GridDisplay } from './gridDisplay';
 import { botMove } from './botMove';
 import { StartScreen } from './Components/StartScreen';
+import { ScoreRow } from './Components/ScoreRow';
+import { CompetitorName } from './Components/CompetitorName';
+import { TotalScore } from './Components/TotalScore';
 
 // Represents the game states
 enum GameState {
@@ -113,7 +116,7 @@ export const Game: React.FC = () => {
         if (col !== undefined) {
           handleGridColClick(col, true);
         }
-      }, 1000); // 800ms delay for realism
+      }, 1000); // 1000ms delay for realism
       return () => clearTimeout(timeout);
     }
 
@@ -159,9 +162,7 @@ export const Game: React.FC = () => {
         />
       )}
       {/* Opponent grid and label */}
-      <h2 className="font-bold text-black mr-24 mt-2">
-        OPP
-      </h2>
+      <CompetitorName>OPP</CompetitorName>
       <div className="flex items-center">
         <GridDisplay isActive={showOpponentTurn}>
           {opponentGridToRender.flatMap((row, rIdx) =>
@@ -176,19 +177,10 @@ export const Game: React.FC = () => {
             ))
           )}
         </GridDisplay>
-        <span className="text-black font-bold w-24 text-center">Total: {opponentTotal}</span>
+        <TotalScore total={opponentTotal} />
       </div>
       {/* Opponent Score */}
-      <div className="grid grid-cols-3 gap-1 w-fit mb-1 mr-24">
-        {opponentColScores.map((score, idx) => (
-          <h2
-            key={idx}
-            className="text-black font-bold text-center w-12" // w-12 is 3rem (48px)
-          >
-            {score}
-          </h2>
-        ))}
-      </div>
+      <ScoreRow scores={opponentColScores} className="mb-1 mr-24" />
       {/* Dice area */}
       <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-2 mr-24">
         {/* Dice with click handler and face */}
@@ -201,13 +193,7 @@ export const Game: React.FC = () => {
         </button>
       </div>
       {/* Player Score */}
-      <div className="grid grid-cols-3 gap-1 w-fit mt-1 mr-24">
-        {playerColScores.map((score, idx) => (
-          <h2 key={idx} className="text-black font-bold text-center w-12">
-            {score}
-          </h2>
-        ))}
-      </div>
+      <ScoreRow scores={playerColScores} className="mt-1 mr-24" />
       {/* Player grid and label */}
       <div className="flex items-center justify-center w-full">
         <GridDisplay isActive={showPlayerTurn}>
@@ -226,9 +212,7 @@ export const Game: React.FC = () => {
         <span className="text-black font-bold w-24 text-center">Total: {playerTotal}</span>
       </div>
       {/* Player label with conditional color based on turn */}
-      <h2 className="font-bold text-black mr-24 mt-1">
-        YOU
-      </h2>
+      <CompetitorName>YOU</CompetitorName>
     </div>
   );
 };
