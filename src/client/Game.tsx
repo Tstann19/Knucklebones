@@ -24,10 +24,16 @@ enum GameState {
   GameOver = 'GAME_OVER',
 }
 
-export const Game: React.FC = () => {
+// Represents the game states
+enum CurrentScreen {
+  StartScreen = 'START_SCREEN',
+  Tutorial = 'TUTORIAL',
+  MainGame = 'MAIN_GAME',
+}
 
-  // Add state for showing the start screen
-  const [showStartScreen, setShowStartScreen] = React.useState(true);
+export const Game: React.FC = () => {
+  // State for which screen is currently shown
+  const [currentScreen, setCurrentScreen] = React.useState<CurrentScreen>(CurrentScreen.StartScreen);
 
   // Dice state: 6 is the starting face
   const [diceValue, setDiceValue] = useState(rollDice());
@@ -45,7 +51,7 @@ export const Game: React.FC = () => {
     setPlayerGrid(getNullBoard());
     setDiceValue(rollDice());
     setGameState(GameState.PlayerTurn);
-    setShowStartScreen(true); // Show start screen again on replay
+    setCurrentScreen(CurrentScreen.StartScreen); // Show start screen again on replay
   }
 
   // Unified dice roll function
@@ -140,11 +146,11 @@ export const Game: React.FC = () => {
   // }, [gameState, opponentGrid, playerGrid]);
 
   // Render start screen if not started
-  if (showStartScreen) {
+  if (currentScreen === CurrentScreen.StartScreen) {
     return (
       <StartScreen
-        onPlay={() => setShowStartScreen(false)}
-        onTutorial={() => {}}
+        onPlay={() => setCurrentScreen(CurrentScreen.MainGame)}
+        onTutorial={() => setCurrentScreen(CurrentScreen.Tutorial)}
       />
     );
   }
