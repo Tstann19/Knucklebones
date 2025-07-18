@@ -1,7 +1,7 @@
   
 // Render dice face dots
 import React from 'react';
-import { DICE_PATTERN } from './constants'; // Import the dice pattern lookup table
+import { DICE_PATTERN } from '../constants'; 
 
 // Render dice face dots as a React component
 export const DiceFace: React.FC<{ value: number }> = ({ value }) => {

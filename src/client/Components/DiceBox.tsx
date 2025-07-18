@@ -1,5 +1,5 @@
 import { DiceFace } from './DiceFace';
-import type { HighlightType } from './types';
+import type { HighlightType } from '../types';
 // Render a full dice (box + face) for grid cells, matching the dice area
 export const DiceBox: React.FC<{ value: number; highlight?: HighlightType }> = ({ value, highlight }) => {
   let bgClass = 'bg-[#EAD2AC]';

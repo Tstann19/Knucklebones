@@ -1,9 +1,9 @@
 import { GameOverScreen } from './gameOver';
 import React, { useState, useEffect } from 'react';
-import { DiceFace } from './DiceFace';
+import { DiceFace } from './Components/DiceFace';
 import { GRID_SIZE, getNullBoard } from './constants';
 import { rollDice } from './rollDice.utils';
-import { GridCell } from './GridCell';
+import { GridCell } from './Components/GridCell';
 import { getColumnHighlightGrid} from './columnHighlight.utils';
 import { destroyInGrid } from './destroyDiceInColumn';
 import type { DiceGrid } from './types';
@@ -12,6 +12,10 @@ import { isGridFull } from './gridFunctions.utils';
 import '../client/game.css';
 import { GridDisplay } from './gridDisplay';
 import { botMove } from './botMove';
+import { StartScreen } from './Components/StartScreen';
+import { ScoreRow } from './Components/ScoreRow';
+import { CompetitorName } from './Components/CompetitorName';
+import { TotalScore } from './Components/TotalScore';
 
 // Represents the game states
 enum GameState {
@@ -20,7 +24,16 @@ enum GameState {
   GameOver = 'GAME_OVER',
 }
 
+// Represents the game states
+enum CurrentScreen {
+  StartScreen = 'START_SCREEN',
+  Tutorial = 'TUTORIAL',
+  MainGame = 'MAIN_GAME',
+}
+
 export const Game: React.FC = () => {
+  // State for which screen is currently shown
+  const [currentScreen, setCurrentScreen] = React.useState<CurrentScreen>(CurrentScreen.StartScreen);
 
   // Dice state: 6 is the starting face
   const [diceValue, setDiceValue] = useState(rollDice());
@@ -38,6 +51,7 @@ export const Game: React.FC = () => {
     setPlayerGrid(getNullBoard());
     setDiceValue(rollDice());
     setGameState(GameState.PlayerTurn);
+    setCurrentScreen(CurrentScreen.StartScreen); // Show start screen again on replay
   }
 
   // Unified dice roll function
@@ -108,7 +122,7 @@ export const Game: React.FC = () => {
         if (col !== undefined) {
           handleGridColClick(col, true);
         }
-      }, 800); // 800ms delay for realism
+      }, 1000); // 1000ms delay for realism
       return () => clearTimeout(timeout);
     }
 
@@ -131,6 +145,16 @@ export const Game: React.FC = () => {
   //   }
   // }, [gameState, opponentGrid, playerGrid]);
 
+  // Render start screen if not started
+  if (currentScreen === CurrentScreen.StartScreen) {
+    return (
+      <StartScreen
+        onPlay={() => setCurrentScreen(CurrentScreen.MainGame)}
+        onTutorial={() => setCurrentScreen(CurrentScreen.Tutorial)}
+      />
+    );
+  }
+
   return (
     <div
       className="bg-[#DF928E] flex flex-col items-center h-full"
@@ -144,9 +168,7 @@ export const Game: React.FC = () => {
         />
       )}
       {/* Opponent grid and label */}
-      <h2 className="font-bold text-black">
-        (OPP)
-      </h2>
+      <CompetitorName>OPP</CompetitorName>
       <div className="flex items-center">
         <GridDisplay isActive={showOpponentTurn}>
           {opponentGridToRender.flatMap((row, rIdx) =>
@@ -161,16 +183,12 @@ export const Game: React.FC = () => {
             ))
           )}
         </GridDisplay>
-        <span className="text-black font-bold">Total: {opponentTotal}</span>
+        <TotalScore total={opponentTotal} />
       </div>
       {/* Opponent Score */}
-      <div className="flex flex-row justify-between space-x-10">
-        {opponentColScores.map((score, idx) => (
-          <h2 key={idx} className="text-black font-bold">{score}</h2>
-        ))}
-      </div>
+      <ScoreRow scores={opponentColScores} className="mb-1 mr-24" />
       {/* Dice area */}
-      <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-4">
+      <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-2 mr-24">
         {/* Dice with click handler and face */}
         <button
           id="dice"
@@ -181,11 +199,7 @@ export const Game: React.FC = () => {
         </button>
       </div>
       {/* Player Score */}
-      <div className="flex flex-row justify-between space-x-10 mr-[8]">
-        {playerColScores.map((score, idx) => (
-          <h2 key={idx} className="text-black font-bold">{score}</h2>
-        ))}
-      </div>
+      <ScoreRow scores={playerColScores} className="mt-1 mr-24" />
       {/* Player grid and label */}
       <div className="flex items-center justify-center w-full">
         <GridDisplay isActive={showPlayerTurn}>
@@ -201,12 +215,10 @@ export const Game: React.FC = () => {
             ))
           )}
         </GridDisplay>
-        <span className="text-black font-bold">Total: {playerTotal}</span>
+        <TotalScore total={playerTotal} />
       </div>
       {/* Player label with conditional color based on turn */}
-      <h2 className="font-bold text-black">
-        (YOU)
-      </h2>
+      <CompetitorName>YOU</CompetitorName>
     </div>
   );
 };
