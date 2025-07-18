@@ -215,7 +215,7 @@ export const Game: React.FC = () => {
             ))
           )}
         </GridDisplay>
-        <span className="text-black font-bold w-24 text-center">Total: {playerTotal}</span>
+        <TotalScore total={playerTotal} />
       </div>
       {/* Player label with conditional color based on turn */}
       <CompetitorName>YOU</CompetitorName>
