@@ -12,7 +12,7 @@ import { isGridFull } from './gridFunctions.utils';
 import '../client/game.css';
 import { GridDisplay } from './gridDisplay';
 import { botMove } from './botMove';
-import { StartScreen } from './Components/StartScreen';
+//import { StartScreen } from './Components/StartScreen';
 import { ScoreRow } from './Components/ScoreRow';
 import { CompetitorName } from './Components/CompetitorName';
 import { TotalScore } from './Components/TotalScore';
@@ -25,15 +25,15 @@ enum GameState {
 }
 
 // Represents the game states
-enum CurrentScreen {
-  StartScreen = 'START_SCREEN',
-  Tutorial = 'TUTORIAL',
-  MainGame = 'MAIN_GAME',
-}
+// enum CurrentScreen {
+//   StartScreen = 'START_SCREEN',
+//   Tutorial = 'TUTORIAL',
+//   MainGame = 'MAIN_GAME',
+// }
 
 export const Game: React.FC = () => {
   // State for which screen is currently shown
-  const [currentScreen, setCurrentScreen] = React.useState<CurrentScreen>(CurrentScreen.StartScreen);
+  //const [currentScreen, setCurrentScreen] = React.useState<CurrentScreen>(CurrentScreen.StartScreen);
 
   // Dice state: 6 is the starting face
   const [diceValue, setDiceValue] = useState(rollDice());
@@ -51,7 +51,7 @@ export const Game: React.FC = () => {
     setPlayerGrid(getNullBoard());
     setDiceValue(rollDice());
     setGameState(GameState.PlayerTurn);
-    setCurrentScreen(CurrentScreen.StartScreen); // Show start screen again on replay
+    //setCurrentScreen(CurrentScreen.StartScreen); // Show start screen again on replay
   }
 
   // Unified dice roll function
@@ -146,14 +146,14 @@ export const Game: React.FC = () => {
   // }, [gameState, opponentGrid, playerGrid]);
 
   // Render start screen if not started
-  if (currentScreen === CurrentScreen.StartScreen) {
-    return (
-      <StartScreen
-        onPlay={() => setCurrentScreen(CurrentScreen.MainGame)}
-        onTutorial={() => setCurrentScreen(CurrentScreen.Tutorial)}
-      />
-    );
-  }
+  // if (currentScreen === CurrentScreen.StartScreen) {
+  //   return (
+  //     <StartScreen
+  //       onPlay={() => setCurrentScreen(CurrentScreen.MainGame)}
+  //       onTutorial={() => setCurrentScreen(CurrentScreen.Tutorial)}
+  //     />
+  //   );
+  // }
 
   return (
     <div
