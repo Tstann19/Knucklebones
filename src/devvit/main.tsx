@@ -45,64 +45,75 @@ Devvit.addCustomPostType({
 
     return (
       <blocks>
-        <vstack grow backgroundColor="#32021F">
-          <spacer height="7.5%"/>
-          <vstack padding="small">
+        <vstack grow backgroundColor="#6D1A36">
+          <spacer height="5%"/>
+          <vstack>
             <vstack alignment='center middle'>
               <image
-                url="Knuckle Bones.png"
-                imageWidth={200}
-                imageHeight={50}
+                url="Visual Title.png"
+                imageWidth={300}
+                imageHeight={100}
               />
             </vstack>
           </vstack>
           
-          <hstack height="20%" alignment="center" gap="medium">
+          <hstack padding= "small" alignment="center" gap="medium" height="65px">
+            <vstack>
+              <spacer height="5px"/>
+              <image
+                url= {difficulty === 'easy' ? 'Easy Skull DS (On).png' : 'Easy Skull DS.png'}
+                imageWidth={50}
+                imageHeight={50}
+                onPress={() => setDifficulty('easy')}
+              />
+            </vstack>
+            <vstack>
+              <spacer height="5px"/>
+              <image
+                url= {difficulty === 'medium' ? 'Medium Skull DS (On).png' : 'Medium Skull DS.png'}
+                imageWidth={50}
+                imageHeight={50}
+                onPress={() => setDifficulty('medium')}
+              />
+            </vstack>
             <image
-              url= {difficulty === 'easy' ? 'Tapped Easy Skull.png' : 'Easy Skull.png'}
+              url= {difficulty === 'hard' ? 'Hard Skull DS (On).png' : 'Hard Skull DS.png'}
               imageWidth={50}
-              imageHeight={80}
-              resizeMode="fit"
-              onPress={() => setDifficulty('easy')}
-            />
-            <image
-              url= {difficulty === 'medium' ? 'Tapped Medium Skull.png' : 'Medium Skull.png'}
-              imageWidth={50}
-              imageHeight={80}
-              resizeMode="fit"
-              onPress={() => setDifficulty('medium')}
-            />
-            <image
-              url= {difficulty === 'hard' ? 'Tapped Hard Skull.png' : 'Hard Skull Grey (1).png'}
-              imageWidth={50}
-              imageHeight={67}
-              resizeMode="fit"
+              imageHeight={50}
               onPress={() => setDifficulty('hard')}
             />
           </hstack>
             
-          <hstack alignment="center middle" gap="large" padding="small">
+          <hstack alignment="center middle" gap="medium">
             <text size="medium" color="white">Easy</text>
             <text size="medium" color="white">Medium</text>
             <text size="medium" color="white">Hard</text>
           </hstack>
           
+          <vstack alignment="center middle">
+            <vstack padding="small">
+              <hstack>
+                <image
+                  url="Play Game Button (On).png"
+                  imageWidth={300}
+                  imageHeight={50}
+                  description="Play button"
+                  onPress={mount}
+                />
+                <spacer width="35px"/>
+              </hstack>
+            </vstack>
             <vstack alignment="center middle">
-            <image
-              url="Bone - Play Game.png"
-              imageWidth={150}
-              imageHeight={50}
-              description="Generative artwork: Fuzzy Fingers"
-              onPress={mount}
-            />
-          </vstack>
-          <vstack padding="small" alignment="center middle">
-            <image
-              url="Bone - Tutorial (1).png"
-              imageWidth={150}
-              imageHeight={50}
-              description="Generative artwork: Fuzzy Fingers"
-            />
+              <hstack>
+                <spacer width="20px"/>
+                <image
+                  url="Tutorial Button (On).png"
+                  imageWidth={300}
+                  imageHeight={50}
+                  description="Displays Tutorial"
+                />
+              </hstack>
+            </vstack>
           </vstack>
           
         </vstack>
