@@ -29,18 +29,17 @@ export const Preview: Devvit.BlockComponent<{ text?: string }> = ({ text = 'Load
 
 Devvit.addCustomPostType({
   name: 'Knucklebones',
+  height: 'tall',
   render: _context => {
 
-    const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
+  const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
 
     const { mount } = useWebView({
       url: 'index.html', 
       onMessage: (message, webView) => {
-        if (typeof message === 'object' && message !== null && 'type' in message) {
-          if ((message as any).type === 'webViewReady') {
-            webView.postMessage({ data: { difficulty } });
-          }
-        }
+        webView.postMessage({ 
+          data: { difficulty } 
+        });
         console.log('Received from web view:', message);
       },
       onUnmount: () => {
@@ -51,24 +50,25 @@ Devvit.addCustomPostType({
     return (
       <blocks>
         <vstack grow backgroundColor="#6D1A36">
-          <spacer height="5%"/>
+          <spacer height="3%"/>
           <vstack>
             <vstack alignment='center middle'>
               <image
                 url="Visual Title.png"
                 imageWidth={300}
-                imageHeight={100}
+                imageHeight={200}
               />
             </vstack>
           </vstack>
           
-          <hstack padding= "small" alignment="center" gap="medium" height="80px">
+          <hstack padding= "small" alignment="middle center" gap="medium">
             <vstack>
               <spacer height="10px"/>
               <image
                 url= {difficulty === 'easy' ? 'ES (On).png' : 'ES.png'}
-                imageWidth={50}
-                imageHeight={50}
+                imageWidth={70}
+                imageHeight={70}
+                resizeMode='fit'
                 onPress={() => setDifficulty('easy')}
               />
             </vstack>
@@ -76,16 +76,18 @@ Devvit.addCustomPostType({
               <spacer height="10px"/>
               <image
                 url= {difficulty === 'medium' ? 'MS (On).png' : 'MS.png'}
-                imageWidth={50}
-                imageHeight={50}
+                imageWidth={70}
+                imageHeight={70}
+                resizeMode='fit'
                 onPress={() => setDifficulty('medium')}
               />
             </vstack>
             <vstack>
               <image
                 url= {difficulty === 'hard' ? 'HS (On).png' : 'HS.png'}
-                imageWidth={50}
-                imageHeight={60}
+                imageWidth={70}
+                imageHeight={80}
+                resizeMode='fit'
                 onPress={() => setDifficulty('hard')}
               />
               {/* <spacer height="20px"/> */}
@@ -98,20 +100,20 @@ Devvit.addCustomPostType({
                 <image
                   url="Play Game Button (On).png"
                   imageWidth={300}
-                  imageHeight={50}
+                  imageHeight={80}
                   description="Play button"
                   onPress={mount}
                 />
-                <spacer width="35px"/>
+                <spacer width="55px"/>
               </hstack>
             </vstack>
             <vstack alignment="center middle">
               <hstack>
-                <spacer width="20px"/>
+                <spacer width="40px"/>
                 <image
                   url="Tutorial Button (On).png"
                   imageWidth={300}
-                  imageHeight={50}
+                  imageHeight={80}
                   description="Displays Tutorial"
                 />
               </hstack>
