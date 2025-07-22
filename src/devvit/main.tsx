@@ -35,7 +35,12 @@ Devvit.addCustomPostType({
 
     const { mount } = useWebView({
       url: 'index.html', 
-      onMessage: (message) => {
+      onMessage: (message, webView) => {
+        if (typeof message === 'object' && message !== null && 'type' in message) {
+          if ((message as any).type === 'webViewReady') {
+            webView.postMessage({ data: { difficulty } });
+          }
+        }
         console.log('Received from web view:', message);
       },
       onUnmount: () => {
@@ -57,37 +62,34 @@ Devvit.addCustomPostType({
             </vstack>
           </vstack>
           
-          <hstack padding= "small" alignment="center" gap="medium" height="65px">
+          <hstack padding= "small" alignment="center" gap="medium" height="80px">
             <vstack>
-              <spacer height="5px"/>
+              <spacer height="10px"/>
               <image
-                url= {difficulty === 'easy' ? 'Easy Skull DS (On).png' : 'Easy Skull DS.png'}
+                url= {difficulty === 'easy' ? 'ES (On).png' : 'ES.png'}
                 imageWidth={50}
                 imageHeight={50}
                 onPress={() => setDifficulty('easy')}
               />
             </vstack>
             <vstack>
-              <spacer height="5px"/>
+              <spacer height="10px"/>
               <image
-                url= {difficulty === 'medium' ? 'Medium Skull DS (On).png' : 'Medium Skull DS.png'}
+                url= {difficulty === 'medium' ? 'MS (On).png' : 'MS.png'}
                 imageWidth={50}
                 imageHeight={50}
                 onPress={() => setDifficulty('medium')}
               />
             </vstack>
-            <image
-              url= {difficulty === 'hard' ? 'Hard Skull DS (On).png' : 'Hard Skull DS.png'}
-              imageWidth={50}
-              imageHeight={50}
-              onPress={() => setDifficulty('hard')}
-            />
-          </hstack>
-            
-          <hstack alignment="center middle" gap="medium">
-            <text size="medium" color="white">Easy</text>
-            <text size="medium" color="white">Medium</text>
-            <text size="medium" color="white">Hard</text>
+            <vstack>
+              <image
+                url= {difficulty === 'hard' ? 'HS (On).png' : 'HS.png'}
+                imageWidth={50}
+                imageHeight={60}
+                onPress={() => setDifficulty('hard')}
+              />
+              {/* <spacer height="20px"/> */}
+            </vstack>
           </hstack>
           
           <vstack alignment="center middle">
