@@ -6,6 +6,7 @@
   "cSpell.words": [
     "cn",
     "Devvit",
+    "hstack",
     "playtest",
     "protos",
     "Snoo",
@@ -15,6 +16,7 @@
     "vstack",
     "webbit",
     "webroot",
+    "xxlarge",
     "zstack"
   ],
   "typescript.tsdk": "node_modules/typescript/lib",
