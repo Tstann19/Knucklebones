@@ -24,16 +24,7 @@ enum GameState {
   GameOver = 'GAME_OVER',
 }
 
-// Represents the game states
-// enum CurrentScreen {
-//   StartScreen = 'START_SCREEN',
-//   Tutorial = 'TUTORIAL',
-//   MainGame = 'MAIN_GAME',
-// }
-
 export const Game: React.FC = () => {
-  // State for which screen is currently shown
-  //const [currentScreen, setCurrentScreen] = React.useState<CurrentScreen>(CurrentScreen.StartScreen);
 
   // Dice state: 6 is the starting face
   const [diceValue, setDiceValue] = useState(rollDice());
@@ -144,16 +135,6 @@ export const Game: React.FC = () => {
   //     return () => clearTimeout(timeout);
   //   }
   // }, [gameState, opponentGrid, playerGrid]);
-
-  // Render start screen if not started
-  // if (currentScreen === CurrentScreen.StartScreen) {
-  //   return (
-  //     <StartScreen
-  //       onPlay={() => setCurrentScreen(CurrentScreen.MainGame)}
-  //       onTutorial={() => setCurrentScreen(CurrentScreen.Tutorial)}
-  //     />
-  //   );
-  // }
 
   return (
     <div
