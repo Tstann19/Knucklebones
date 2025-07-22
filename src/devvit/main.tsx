@@ -34,18 +34,18 @@ Devvit.addCustomPostType({
 
   const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
 
-    const { mount } = useWebView({
-      url: 'index.html', 
-      onMessage: (message, webView) => {
-        webView.postMessage({ 
-          data: { difficulty } 
-        });
-        console.log('Received from web view:', message);
-      },
-      onUnmount: () => {
-        console.log('Web view closed');
-      },
-    });
+  const { mount, postMessage } = useWebView({
+    url: 'index.html',
+    onMessage: (message) => {
+      postMessage({
+        data: { difficulty },
+      });
+      console.log('Received from web view:', message);
+    },
+    onUnmount: () => {
+      console.log('Web view closed');
+    },
+  });
 
     return (
       <blocks>

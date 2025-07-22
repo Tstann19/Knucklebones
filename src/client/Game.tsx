@@ -6,7 +6,7 @@ import { rollDice } from './rollDice.utils';
 import { GridCell } from './Components/GridCell';
 import { getColumnHighlightGrid} from './columnHighlight.utils';
 import { destroyInGrid } from './destroyDiceInColumn';
-import type { DiceGrid } from './types';
+import type { DiceGrid, Difficulty } from './types';
 import { getColumnScores } from './getScores';
 import { isGridFull } from './gridFunctions.utils';
 import '../client/game.css';
@@ -36,13 +36,15 @@ export const Game: React.FC = () => {
   // Track the current game state (whose turn)
   const [gameState, setGameState] = useState<GameState>(GameState.PlayerTurn);
 
+  // Difficulty state, default to 'easy'
+  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
+
   // Helper to reset the game
   function handlePlayAgain() {
     setOpponentGrid(getNullBoard());
     setPlayerGrid(getNullBoard());
     setDiceValue(rollDice());
     setGameState(GameState.PlayerTurn);
-    //setCurrentScreen(CurrentScreen.StartScreen); // Show start screen again on replay
   }
 
   // Unified dice roll function
@@ -109,15 +111,27 @@ export const Game: React.FC = () => {
   useEffect(() => {
     if (gameState === GameState.OpponentTurn) {
       const timeout = setTimeout(() => {
-        const col = botMove(opponentGrid, playerGrid, diceValue);
+        const col = botMove(opponentGrid, playerGrid, diceValue, difficulty);
         if (col !== undefined) {
           handleGridColClick(col, true);
         }
       }, 1000); // 1000ms delay for realism
       return () => clearTimeout(timeout);
     }
+  }, [gameState, opponentGrid, difficulty]);
 
-  }, [gameState, opponentGrid]);
+  // Listen for difficulty messages from parent (Devvit webview)
+  useEffect(() => {
+    function handleMessage(event: MessageEvent) {
+      const newDifficulty = event.data?.data?.difficulty as Difficulty | undefined;
+      if (newDifficulty && ['easy', 'medium', 'hard'].includes(newDifficulty)) {
+        setDifficulty(newDifficulty);
+        // Now `difficulty` is always up-to-date and usable in your component
+      }
+    }
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   // useEffect for both bots
   // useEffect(() => {
