@@ -1,8 +1,13 @@
 import { GRID_SIZE } from "./constants";
-import { DiceGrid} from "./types";
+import { DiceGrid, Difficulty } from "./types";
 
 // Bot logic: prioritize matching own dice, then destroying player dice, else random
-export function botMove( myGrid: DiceGrid, enemyGrid: DiceGrid, diceValue: number) {
+export function botMove(
+  myGrid: DiceGrid,
+  enemyGrid: DiceGrid,
+  diceValue: number,
+  difficulty: string
+) {
   // Get available columns
   const availableCols: number[] = [];
   for (let col = 0; col < GRID_SIZE; col++) {
@@ -12,21 +17,48 @@ export function botMove( myGrid: DiceGrid, enemyGrid: DiceGrid, diceValue: numbe
   }
   if (availableCols.length === 0) return;
   
-  // 1. Try to destroy player dice (if player has diceValue in any col)
-  for (const col of availableCols) {
-    const myColVals = myGrid.map(row => row[col]);
-    if (myColVals.includes(diceValue)) {
-      return col;
-    }
+  // Easy: 100% random move
+  if (difficulty === 'easy') {
+    // Easy: random move
+    return availableCols[Math.floor(Math.random() * availableCols.length)];
   }
-  // 2. Try to match dice in its own board for points
-  for (const col of availableCols) {
-    // Check if placing here would match an existing diceValue in this column
-    const colVals = enemyGrid.map(row => row[col]).filter(v => v !== null);
-    if (colVals.includes(diceValue)) {
-      return col;
+
+  // Medium: 50% chance to try destroy/match, 50% random
+  if (difficulty === 'medium') {
+    if (Math.random() < 0.5) {
+      // Try to destroy in enemy grid
+      for (const col of availableCols) {
+        const enemyColVals = enemyGrid.map(row => row[col]);
+        if (enemyColVals.includes(diceValue)) {
+          return col;
+        }
+      }
+      // Try to match in own grid
+      for (const col of availableCols) {
+        const myColVals = myGrid.map(row => row[col]);
+        if (myColVals.includes(diceValue)) {
+          return col;
+        }
+      }
     }
+    // Otherwise, or if no destroy/match found, pick random
+    return availableCols[Math.floor(Math.random() * availableCols.length)];
   }
-  // 3. Otherwise, pick a random available column
-  return availableCols[Math.floor(Math.random() * availableCols.length)];
+
+  // Hard: try to destroy, then match, else random
+  if (difficulty === 'hard') {
+    for (const col of availableCols) {
+      const enemyColVals = enemyGrid.map(row => row[col]);
+      if (enemyColVals.includes(diceValue)) {
+        return col;
+      }
+    }
+    for (const col of availableCols) {
+      const myColVals = myGrid.map(row => row[col]);
+      if (myColVals.includes(diceValue)) {
+        return col;
+      }
+    }
+    return availableCols[Math.floor(Math.random() * availableCols.length)];
+  }
 }
