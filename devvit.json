@@ -22,5 +22,8 @@
     "menu": {
       "enable": true
     }
+  },
+  "dev": {
+    "subreddit": "kuncklebones_dev2"
   }
 }
