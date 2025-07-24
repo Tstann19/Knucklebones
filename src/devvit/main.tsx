@@ -1,10 +1,16 @@
 import { Devvit, useWebView, useState, Post } from '@devvit/public-api';
 import { postConfigNew } from '../server/core/post';
+import type { GameDifficultyMessage } from '../shared/types/messages';
 
 Devvit.configure({
   redis: true,
   redditAPI: true,
 });
+
+type MessageType = {
+  type: 'GAME_INIT';
+  data: {};
+};
 
 export const Preview: Devvit.BlockComponent<{ text?: string }> = ({ text = 'Loading...' }) => {
   return (
@@ -31,21 +37,26 @@ Devvit.addCustomPostType({
   name: 'Knucklebones',
   height: 'tall',
   render: _context => {
+  
+    console.log('Rendering Knucklebones');
+    const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
 
-  const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
-
-  const { mount, postMessage } = useWebView({
-    url: 'index.html',
-    onMessage: (message) => {
-      postMessage({
-        data: { difficulty },
-      });
-      console.log('Received from web view:', message);
-    },
-    onUnmount: () => {
-      console.log('Web view closed');
-    },
-  });
+    const { mount } = useWebView({
+      url: 'index.html',
+      onMessage: (message: MessageType, webView) => {
+        // Wait until the games has been initialized, and then send the difficulty to the game.
+        if (message.type === 'GAME_INIT') {
+          // TODO: move this into a type that can be referenced by devvit and the webview.
+          webView.postMessage({
+            type: 'GAME_DIFFICULTY',
+            data: { difficulty },
+          } as GameDifficultyMessage);
+        }
+      },
+      onUnmount: () => {
+        console.log('Web view closed');
+      },
+    });
 
     return (
       <blocks>
@@ -102,7 +113,9 @@ Devvit.addCustomPostType({
                   imageWidth={300}
                   imageHeight={80}
                   description="Play button"
-                  onPress={mount}
+                  onPress={() => {
+                    mount();
+                  }}
                 />
                 <spacer width="55px"/>
               </hstack>

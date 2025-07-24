@@ -12,7 +12,6 @@ import { isGridFull } from './gridFunctions.utils';
 import '../client/game.css';
 import { GridDisplay } from './gridDisplay';
 import { botMove } from './botMove';
-//import { StartScreen } from './Components/StartScreen';
 import { ScoreRow } from './Components/ScoreRow';
 import { CompetitorName } from './Components/CompetitorName';
 import { TotalScore } from './Components/TotalScore';
@@ -25,6 +24,29 @@ enum GameState {
 }
 
 export const Game: React.FC = () => {
+  // Tell devvit that the game has been mounted and can receive messages.
+  window.parent.postMessage(
+    {
+      type: 'GAME_INIT',
+      data: {},
+    },
+    '*'
+  );
+  //
+  window.addEventListener('message', (event: MessageEvent) => {
+    // Listen for messages from Devvit
+    console.log('Received message:', event.data);
+    if (event.data.type === 'devvit-message') {
+      console.log("GD message:", event.data.data.message);
+      const diff = event.data.data.message;
+      if (diff.type === 'GAME_DIFFICULTY') {
+        setDifficulty(diff.data.difficulty);
+        console.log('Game difficulty set to:', diff.data.difficulty);
+      }
+    }
+  });
+  // State for game difficulty
+  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
 
   // Dice state: 6 is the starting face
   const [diceValue, setDiceValue] = useState(rollDice());
@@ -35,9 +57,6 @@ export const Game: React.FC = () => {
 
   // Track the current game state (whose turn)
   const [gameState, setGameState] = useState<GameState>(GameState.PlayerTurn);
-
-  // Difficulty state, default to 'easy'
-  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
 
   // Helper to reset the game
   function handlePlayAgain() {
@@ -119,19 +138,6 @@ export const Game: React.FC = () => {
       return () => clearTimeout(timeout);
     }
   }, [gameState, opponentGrid, difficulty]);
-
-  // Listen for difficulty messages from parent (Devvit webview)
-  useEffect(() => {
-    function handleMessage(event: MessageEvent) {
-      const newDifficulty = event.data?.data?.difficulty as Difficulty | undefined;
-      if (newDifficulty && ['easy', 'medium', 'hard'].includes(newDifficulty)) {
-        setDifficulty(newDifficulty);
-        // Now `difficulty` is always up-to-date and usable in your component
-      }
-    }
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, []);
 
   // useEffect for both bots
   // useEffect(() => {
