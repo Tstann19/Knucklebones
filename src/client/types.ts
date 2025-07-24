@@ -10,3 +10,6 @@ export type DiceGrid = Grid<number | null>;
 // Represents a highlight for a grid cell
 export type HighlightType = 'none' | 'pair' | 'triple';
 export type HighlightGrid = Grid<Highlight>;
+
+// Represents the difficulty level of the game
+export type Difficulty = 'easy' | 'medium' | 'hard';
