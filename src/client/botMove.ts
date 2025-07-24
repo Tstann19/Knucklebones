@@ -17,7 +17,7 @@ export function botMove(
   }
   if (availableCols.length === 0) return;
   
-  // Easy: always place dice randomly in an available column
+  // Easy: 25% chance to try match/destroy, 75% random
   if (difficulty === 'easy') {
     if (Math.random() < 0.25) {
       for (const col of availableCols) {
@@ -57,21 +57,18 @@ export function botMove(
 
   // Hard: try to match own dice, then destroy opponent dice, else random
   if (difficulty === 'hard') {
-    // 1. Try to match own dice
     for (const col of availableCols) {
       const myColVals = myGrid.map(row => row[col]);
       if (myColVals.includes(diceValue)) {
         return col;
       }
     }
-    // 2. Try to destroy opponent dice
     for (const col of availableCols) {
       const enemyColVals = enemyGrid.map(row => row[col]);
       if (enemyColVals.includes(diceValue)) {
         return col;
       }
     }
-    // 3. Else pick random
     return availableCols[Math.floor(Math.random() * availableCols.length)];
   }
 }

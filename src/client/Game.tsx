@@ -32,9 +32,9 @@ export const Game: React.FC = () => {
     },
     '*'
   );
-  //
+
+  // It listens for messages from Devvit and updates the difficulty state accordingly.
   window.addEventListener('message', (event: MessageEvent) => {
-    // Listen for messages from Devvit
     console.log('Received message:', event.data);
     if (event.data.type === 'devvit-message') {
       console.log("GD message:", event.data.data.message);
