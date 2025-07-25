@@ -40,17 +40,21 @@ Devvit.addCustomPostType({
   
     console.log('Rendering Knucklebones');
     const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
+    const [showTutorial, setTutorial] = useState(false); // Set to false to skip tutorial
 
     const { mount } = useWebView({
       url: 'index.html',
       onMessage: (message: MessageType, webView) => {
         // Wait until the games has been initialized, and then send the difficulty to the game.
         if (message.type === 'GAME_INIT') {
-          // TODO: move this into a type that can be referenced by devvit and the webview.
           webView.postMessage({
             type: 'GAME_DIFFICULTY',
             data: { difficulty },
           } as GameDifficultyMessage);
+          webView.postMessage({
+            type: 'SHOW_TUTORIAL',
+            data: { showTutorial },
+          });
         }
       },
       onUnmount: () => {
@@ -114,6 +118,7 @@ Devvit.addCustomPostType({
                   imageHeight={80}
                   description="Play button"
                   onPress={() => {
+                    setTutorial(false);
                     mount();
                   }}
                 />
@@ -128,6 +133,10 @@ Devvit.addCustomPostType({
                   imageWidth={300}
                   imageHeight={80}
                   description="Displays Tutorial"
+                  onPress ={() => {
+                    setTutorial(true);
+                    mount();
+                  }}
                 />
               </hstack>
             </vstack>

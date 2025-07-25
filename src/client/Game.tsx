@@ -15,6 +15,7 @@ import { botMove } from './botMove';
 import { ScoreRow } from './Components/ScoreRow';
 import { CompetitorName } from './Components/CompetitorName';
 import { TotalScore } from './Components/TotalScore';
+import { Tutorial } from './Components/Tutorial';
 
 // Represents the game states
 enum GameState {
@@ -42,11 +43,24 @@ export const Game: React.FC = () => {
       if (diff.type === 'GAME_DIFFICULTY') {
         setDifficulty(diff.data.difficulty);
         console.log('Game difficulty set to:', diff.data.difficulty);
+      } else if (diff.type === 'SHOW_TUTORIAL') {
+        setShowTutorial(diff.data.showTutorial);
+        console.log('Show tutorial:', diff.data.showTutorial);
       }
     }
   });
   // State for game difficulty
   const [difficulty, setDifficulty] = useState<Difficulty>('easy');
+
+  // State for showing tutorial
+  const [showTutorial, setShowTutorial] = useState(false);
+  const [tutorialStep, setTutorialStep] = useState(0);
+
+  const tutorialImages = [
+  '/tutorial1.png',
+  '/tutorial2.png',
+  '/tutorial3.png',
+  ];
 
   // Dice state: 6 is the starting face
   const [diceValue, setDiceValue] = useState(rollDice());
@@ -155,11 +169,20 @@ export const Game: React.FC = () => {
   //     return () => clearTimeout(timeout);
   //   }
   // }, [gameState, opponentGrid, playerGrid]);
-
+  
   return (
-    <div
-      className="bg-[#DF928E] flex flex-col items-center h-full"
-    > 
+    <div className="bg-[#DF928E] flex flex-col items-center h-full"> 
+      {/* Show tutorial if enabled */}
+      {showTutorial && (
+        <Tutorial
+          show={showTutorial}
+          images={tutorialImages}
+          step={tutorialStep}
+          onNext={() => setTutorialStep((s) => Math.min(s + 1, tutorialImages.length - 1))}
+          onBack={() => setTutorialStep((s) => Math.max(s - 1, 0))}
+          onClose={() => setShowTutorial(false)}
+        />
+      )}
       {/* Show game over message if game is over */}
       {gameState === GameState.GameOver && (
         <GameOverScreen
@@ -194,7 +217,6 @@ export const Game: React.FC = () => {
         <button
           id="dice"
           className="w-12 h-12 bg-[#EAD2AC] rounded-xl flex flex-col justify-between p-2 shadow-lg cursor-pointer"
-          onClick={rollAndSetDice}
         >
           <DiceFace value={diceValue} />
         </button>
