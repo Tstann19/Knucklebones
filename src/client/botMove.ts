@@ -1,5 +1,6 @@
 import { GRID_SIZE } from "./constants";
 import { DiceGrid, Difficulty } from "./types";
+import { matchDiceInGrid, destroyDiceInEnemyGrid } from "./bot.utils";
 
 // Bot logic: prioritize matching own dice, then destroying player dice, else random
 export function botMove(
@@ -16,21 +17,17 @@ export function botMove(
     }
   }
   if (availableCols.length === 0) return;
-  
+
+  const canMatch = myGrid.some(row => row.includes(diceValue));
+  const canDestroy = enemyGrid.some(row => row.includes(diceValue));
+
   // Easy: 25% chance to try match/destroy, 75% random
   if (difficulty === 'easy') {
     if (Math.random() < 0.25) {
-      for (const col of availableCols) {
-        const enemyColVals = enemyGrid.map(row => row[col]);
-        if (enemyColVals.includes(diceValue)) {
-          return col;
-        }
-      }
-      for (const col of availableCols) {
-        const myColVals = myGrid.map(row => row[col]);
-        if (myColVals.includes(diceValue)) {
-          return col;
-        }
+      if (canMatch) {
+        matchDiceInGrid(myGrid, diceValue, availableCols);
+      } else if (canDestroy) {
+        destroyDiceInEnemyGrid(enemyGrid, diceValue, availableCols);
       }
     }
     return availableCols[Math.floor(Math.random() * availableCols.length)];
@@ -39,17 +36,10 @@ export function botMove(
   // Medium: 75% chance to try match/destroy, 25% random
   if (difficulty === 'medium') {
     if (Math.random() < 0.75) {
-      for (const col of availableCols) {
-        const enemyColVals = enemyGrid.map(row => row[col]);
-        if (enemyColVals.includes(diceValue)) {
-          return col;
-        }
-      }
-      for (const col of availableCols) {
-        const myColVals = myGrid.map(row => row[col]);
-        if (myColVals.includes(diceValue)) {
-          return col;
-        }
+      if (canMatch) {
+        matchDiceInGrid(myGrid, diceValue, availableCols);
+      } else if (canDestroy) {
+        destroyDiceInEnemyGrid(enemyGrid, diceValue, availableCols);
       }
     }
     return availableCols[Math.floor(Math.random() * availableCols.length)];
@@ -57,17 +47,10 @@ export function botMove(
 
   // Hard: try to match own dice, then destroy opponent dice, else random
   if (difficulty === 'hard') {
-    for (const col of availableCols) {
-      const myColVals = myGrid.map(row => row[col]);
-      if (myColVals.includes(diceValue)) {
-        return col;
-      }
-    }
-    for (const col of availableCols) {
-      const enemyColVals = enemyGrid.map(row => row[col]);
-      if (enemyColVals.includes(diceValue)) {
-        return col;
-      }
+    if (canMatch) {
+      matchDiceInGrid(myGrid, diceValue, availableCols);
+    } else if (canDestroy) {
+      destroyDiceInEnemyGrid(enemyGrid, diceValue, availableCols);
     }
     return availableCols[Math.floor(Math.random() * availableCols.length)];
   }
