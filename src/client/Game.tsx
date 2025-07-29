@@ -16,6 +16,10 @@ import { ScoreRow } from './Components/ScoreRow';
 import { CompetitorName } from './Components/CompetitorName';
 import { TotalScore } from './Components/TotalScore';
 import { Tutorial } from './Components/Tutorial';
+import  Endgame from '../TutorialAssets/End Game.png';
+import  PlaceDice from '../TutorialAssets/Place Die.png';
+import DestroyDice from '../TutorialAssets/Destroy Die.png';
+import  MatchDice from '../TutorialAssets/Match Die.png';
 
 // Represents the game states
 enum GameState {
@@ -57,9 +61,10 @@ export const Game: React.FC = () => {
   const [tutorialStep, setTutorialStep] = useState(0);
 
   const tutorialImages = [
-  '/tutorial1.png',
-  '/tutorial2.png',
-  '/tutorial3.png',
+    PlaceDice,
+    MatchDice,
+    DestroyDice,
+    Endgame,
   ];
 
   // Dice state: 6 is the starting face
@@ -180,7 +185,11 @@ export const Game: React.FC = () => {
           step={tutorialStep}
           onNext={() => setTutorialStep((s) => Math.min(s + 1, tutorialImages.length - 1))}
           onBack={() => setTutorialStep((s) => Math.max(s - 1, 0))}
-          onClose={() => setShowTutorial(false)}
+          onClose={() => {
+            setShowTutorial(false);
+            setTutorialStep(0);
+            window.parent.postMessage({ type: 'TUTORIAL_FINISH' }, '*');
+          }}
         />
       )}
       {/* Show game over message if game is over */}

@@ -7,10 +7,9 @@ Devvit.configure({
   redditAPI: true,
 });
 
-type MessageType = {
-  type: 'GAME_INIT';
-  data: {};
-};
+type MessageType =
+  | { type: 'GAME_INIT'; data: {} }
+  | { type: 'TUTORIAL_FINISH'; data?: {} };
 
 export const Preview: Devvit.BlockComponent<{ text?: string }> = ({ text = 'Loading...' }) => {
   return (
@@ -42,7 +41,7 @@ Devvit.addCustomPostType({
     const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
     const [showTutorial, setTutorial] = useState(false); // Set to false to skip tutorial
 
-    const { mount } = useWebView({
+    const { mount, unmount } = useWebView({
       url: 'index.html',
       onMessage: (message: MessageType, webView) => {
         // Wait until the games has been initialized, and then send the difficulty to the game.
@@ -55,6 +54,9 @@ Devvit.addCustomPostType({
             type: 'SHOW_TUTORIAL',
             data: { showTutorial },
           });
+        }
+        if (message.type === 'TUTORIAL_FINISH') {
+          unmount();
         }
       },
       onUnmount: () => {
@@ -119,7 +121,8 @@ Devvit.addCustomPostType({
                   description="Play button"
                   onPress={() => {
                     setTutorial(false);
-                    mount();
+                    unmount(); // Unmount any previous webview (tutorial)
+                    mount();    // Mount the game webview
                   }}
                 />
                 <spacer width="55px"/>
@@ -135,7 +138,8 @@ Devvit.addCustomPostType({
                   description="Displays Tutorial"
                   onPress ={() => {
                     setTutorial(true);
-                    mount();
+                    unmount(); // Unmount any previous webview (game)
+                    mount();   // Mount the tutorial webview
                   }}
                 />
               </hstack>
