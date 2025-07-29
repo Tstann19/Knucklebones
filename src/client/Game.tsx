@@ -184,7 +184,6 @@ export const Game: React.FC = () => {
           images={tutorialImages}
           step={tutorialStep}
           onNext={() => setTutorialStep((s) => Math.min(s + 1, tutorialImages.length - 1))}
-          onBack={() => setTutorialStep((s) => Math.max(s - 1, 0))}
           onClose={() => {
             setShowTutorial(false);
             setTutorialStep(0);
