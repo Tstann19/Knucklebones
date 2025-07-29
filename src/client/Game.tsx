@@ -18,7 +18,7 @@ import { TotalScore } from './Components/TotalScore';
 import { Tutorial } from './Components/Tutorial';
 import  Endgame from '../TutorialAssets/End Game.png';
 import  PlaceDice from '../TutorialAssets/Place Die.png';
-import DestroyDice from '../TutorialAssets/Destroy Die.png';
+import DestroyDice from '../TutorialAssets/Destroy Dices.png';
 import  MatchDice from '../TutorialAssets/Match Die.png';
 
 // Represents the game states
