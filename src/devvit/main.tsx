@@ -65,7 +65,7 @@ Devvit.addCustomPostType({
     });
 
     return (
-      <blocks>
+      <blocks height="tall">
         <vstack grow backgroundColor="#6D1A36">
           <spacer height="3%"/>
           <vstack>
