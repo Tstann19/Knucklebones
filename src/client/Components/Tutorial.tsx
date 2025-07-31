@@ -1,7 +1,7 @@
 import React from 'react';
 import Endgame from '../TutorialAssets/End Game.png';
 import PlaceDice from '../TutorialAssets/Place Die.png';
-import DestroyDice from '../TutorialAssets/Destroy Dices.png';
+import DestroyDice from '../TutorialAssets/Destroy Die.png';
 import MatchDice from '../TutorialAssets/Match Die.png';
 import { Overlay } from './Overlay';
 
@@ -35,9 +35,9 @@ export const Tutorial: React.FC<TutorialProps> = ({ show, step, onNext, onClose 
         Match dice in a column to multiply your points.
       </div>
     </Overlay>,
-    <Overlay className='-translate-y-3/4 w-62'>
+    <Overlay className='-translate-y-1/2 w-30 h-50'>
       <div onClick={step < maxStep ? onNext : onClose}>
-        Destroy opponent's dice by placing the matching number in the same column.
+        Match the enemy's dice in the same column to destroy them.
       </div>
     </Overlay>,
     <Overlay className='-translate-y-1/5 w-40'>
