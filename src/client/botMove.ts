@@ -1,6 +1,6 @@
 import { GRID_SIZE } from "./constants";
 import { DiceGrid, Difficulty } from "./types";
-import { matchDiceInGrid, destroyDiceInEnemyGrid } from "./bot.utils";
+import { selectMatchOrDestroy } from "./bot.utils";
 
 // Bot logic: prioritize matching own dice, then destroying player dice, else random
 export function botMove(
@@ -18,17 +18,11 @@ export function botMove(
   }
   if (availableCols.length === 0) return;
 
-  const canMatch = myGrid.some(row => row.includes(diceValue));
-  const canDestroy = enemyGrid.some(row => row.includes(diceValue));
-
   // Easy: 25% chance to try match/destroy, 75% random
   if (difficulty === 'easy') {
     if (Math.random() < 0.25) {
-      if (canMatch) {
-        matchDiceInGrid(myGrid, diceValue, availableCols);
-      } else if (canDestroy) {
-        destroyDiceInEnemyGrid(enemyGrid, diceValue, availableCols);
-      }
+      const result = selectMatchOrDestroy(myGrid, enemyGrid, diceValue, availableCols);
+      if (result !== undefined) return result;
     }
     return availableCols[Math.floor(Math.random() * availableCols.length)];
   }
@@ -36,22 +30,16 @@ export function botMove(
   // Medium: 75% chance to try match/destroy, 25% random
   if (difficulty === 'medium') {
     if (Math.random() < 0.75) {
-      if (canMatch) {
-        matchDiceInGrid(myGrid, diceValue, availableCols);
-      } else if (canDestroy) {
-        destroyDiceInEnemyGrid(enemyGrid, diceValue, availableCols);
-      }
+      const result = selectMatchOrDestroy(myGrid, enemyGrid, diceValue, availableCols);
+      if (result !== undefined) return result;
     }
     return availableCols[Math.floor(Math.random() * availableCols.length)];
   }
 
-  // Hard: try to match own dice, then destroy opponent dice, else random
+  // Hard: always try match/destroy, else random
   if (difficulty === 'hard') {
-    if (canMatch) {
-      matchDiceInGrid(myGrid, diceValue, availableCols);
-    } else if (canDestroy) {
-      destroyDiceInEnemyGrid(enemyGrid, diceValue, availableCols);
-    }
+    const result = selectMatchOrDestroy(myGrid, enemyGrid, diceValue, availableCols);
+    if (result !== undefined) return result;
     return availableCols[Math.floor(Math.random() * availableCols.length)];
   }
 }
