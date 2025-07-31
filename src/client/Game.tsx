@@ -165,7 +165,7 @@ export const Game: React.FC = () => {
   // }, [gameState, opponentGrid, playerGrid]);
   
   return (
-    <div className="bg-[#DF928E] flex flex-col items-center h-full"> 
+    <div className="bg-[#DF928E] flex flex-col justify-center items-center h-full"> 
       {/* Show tutorial if enabled */}
       {showTutorial && (
         <Tutorial
