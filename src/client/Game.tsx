@@ -236,10 +236,10 @@ export const Game: React.FC = () => {
       <ScoreRow scores={opponentColScores} className="mb-1 mr-24" />
       {/* Dice area */}
       <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-2 mr-24">
-        {/* Dice face with rolling animation */}
+        {/* Dice face with rolling and shake animation */}
         <div
           id="dice"
-          className="w-12 h-12 bg-[#EAD2AC] rounded-xl flex flex-col justify-between p-2 shadow-lg text-center text-3xl items-center justify-center"
+          className={`w-12 h-12 bg-[#EAD2AC] rounded-xl flex flex-col justify-between p-2 shadow-lg text-center text-3xl items-center justify-center${isRolling ? ' shake' : ''}`}
         >
           <DiceFace value={isRolling ? rollingFace : diceValue} />
         </div>
