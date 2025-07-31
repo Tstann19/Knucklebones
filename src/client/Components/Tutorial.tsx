@@ -1,14 +1,24 @@
 import React from 'react';
+import  Endgame from '../TutorialAssets/End Game.png';
+import  PlaceDice from '../TutorialAssets/Place Die.png';
+import DestroyDice from '../TutorialAssets/Destroy Dices.png';
+import  MatchDice from '../TutorialAssets/Match Die.png';
+
+const tutorialImages = [
+  PlaceDice,
+  MatchDice,
+  DestroyDice,
+  Endgame,
+];
 
 type TutorialProps = {
   show: boolean;
-  images: string[];
   step: number;
   onNext: () => void;
   onClose: () => void;
 };
 
-export const Tutorial: React.FC<TutorialProps> = ({ show, images, step, onNext, onClose }) => {
+export const Tutorial: React.FC<TutorialProps> = ({ show, step, onNext, onClose }) => {
   if (!show) return null;
   
   const overlayContent = [
@@ -30,10 +40,10 @@ export const Tutorial: React.FC<TutorialProps> = ({ show, images, step, onNext, 
     <div className="tutorial-overlay fixed inset-0 flex items-center justify-center bg-black/90 z-50">
       <div className="relative flex flex-col items-center">
         <img
-          src={images[step]}
+          src={tutorialImages[step]}
           alt={`Tutorial step ${step + 1}`}
           className="max-w-md w-4/5 mb-4 rounded-lg cursor-pointer"
-          onClick={step < images.length - 1 ? onNext : onClose}
+          onClick={step < tutorialImages.length - 1 ? onNext : onClose}
         />
         {overlayContent[step]}
       </div>
