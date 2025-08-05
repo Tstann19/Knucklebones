@@ -63,8 +63,10 @@ export const Game: React.FC = () => {
   const [opponentGrid, setOpponentGrid] = useState<DiceGrid>(getNullBoard());
   const [playerGrid, setPlayerGrid] = useState<DiceGrid>(getNullBoard());
 
-  // Track the current game state (whose turn)
-  const [gameState, setGameState] = useState<GameState>(GameState.PlayerTurn);
+  // Track the current game state (randomly decide who starts)
+  const [gameState, setGameState] = useState<GameState>(() =>
+    Math.random() < 0.5 ? GameState.PlayerTurn : GameState.OpponentTurn
+  );
 
   // Helper to reset the game
   function handlePlayAgain() {
