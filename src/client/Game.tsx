@@ -15,6 +15,7 @@ import { botMove } from './botMove';
 import { ScoreRow } from './Components/ScoreRow';
 import { CompetitorName } from './Components/CompetitorName';
 import { TotalScore } from './Components/TotalScore';
+import { Tutorial } from './Components/Tutorial';
 
 // Represents the game states
 enum GameState {
@@ -42,11 +43,18 @@ export const Game: React.FC = () => {
       if (diff.type === 'GAME_DIFFICULTY') {
         setDifficulty(diff.data.difficulty);
         console.log('Game difficulty set to:', diff.data.difficulty);
+      } else if (diff.type === 'SHOW_TUTORIAL') {
+        setShowTutorial(diff.data.showTutorial);
+        console.log('Show tutorial:', diff.data.showTutorial);
       }
     }
   });
   // State for game difficulty
   const [difficulty, setDifficulty] = useState<Difficulty>('easy');
+
+  // State for showing tutorial
+  const [showTutorial, setShowTutorial] = useState(false);
+  const [tutorialStep, setTutorialStep] = useState(0);
 
   // Dice state: 6 is the starting face
   const [diceValue, setDiceValue] = useState(rollDice());
@@ -55,8 +63,10 @@ export const Game: React.FC = () => {
   const [opponentGrid, setOpponentGrid] = useState<DiceGrid>(getNullBoard());
   const [playerGrid, setPlayerGrid] = useState<DiceGrid>(getNullBoard());
 
-  // Track the current game state (whose turn)
-  const [gameState, setGameState] = useState<GameState>(GameState.PlayerTurn);
+  // Track the current game state (randomly decide who starts)
+  const [gameState, setGameState] = useState<GameState>(() =>
+    Math.random() < 0.5 ? GameState.PlayerTurn : GameState.OpponentTurn
+  );
 
   // Helper to reset the game
   function handlePlayAgain() {
@@ -126,18 +136,45 @@ export const Game: React.FC = () => {
   const showPlayerTurn = gameState === GameState.PlayerTurn;
   const showOpponentTurn = gameState === GameState.OpponentTurn;
 
+  // Dice rolling animation state
+  const [isRolling, setIsRolling] = useState(false);
+  const [rollingFace, setRollingFace] = useState<number>(1);
+  const rollingInterval = React.useRef<NodeJS.Timeout | null>(null);
+
+  // Dice roll animation: cycles through random faces, ends on final face
+  function animateDiceRoll(finalValue: number, duration = 700, interval = 50, onFinish?: () => void) {
+    setIsRolling(true);
+    rollingInterval.current = setInterval(() => {
+      setRollingFace(Math.ceil(Math.random() * 6));
+    }, interval);
+    setTimeout(() => {
+      if (rollingInterval.current) clearInterval(rollingInterval.current);
+      setRollingFace(finalValue);
+      setDiceValue(finalValue);
+      setIsRolling(false);
+      if (onFinish) onFinish();
+    }, duration);
+  }
+  // Automatically roll dice at start of each turn
+  useEffect(() => {
+    if ((gameState === GameState.PlayerTurn || gameState === GameState.OpponentTurn) && !isRolling) {
+      const final = rollDice();
+      animateDiceRoll(final);
+    }
+  }, [gameState]);
+
   // useEffect for only an opponent bot
   useEffect(() => {
-    if (gameState === GameState.OpponentTurn) {
+    if (gameState === GameState.OpponentTurn && !isRolling) {
       const timeout = setTimeout(() => {
-        const col = botMove(opponentGrid, playerGrid, diceValue, difficulty);
+        const col = botMove(opponentGrid, playerGrid, rollingFace, difficulty);
         if (col !== undefined) {
           handleGridColClick(col, true);
         }
-      }, 1000); // 1000ms delay for realism
+      }, 1000);
       return () => clearTimeout(timeout);
     }
-  }, [gameState, opponentGrid, difficulty]);
+  }, [gameState, opponentGrid, difficulty, isRolling, rollingFace]);
 
   // useEffect for both bots
   // useEffect(() => {
@@ -155,11 +192,22 @@ export const Game: React.FC = () => {
   //     return () => clearTimeout(timeout);
   //   }
   // }, [gameState, opponentGrid, playerGrid]);
-
+  
   return (
-    <div
-      className="bg-[#DF928E] flex flex-col items-center h-full"
-    > 
+    <div className="bg-[#DF928E] flex flex-col justify-center items-center h-full"> 
+      {/* Show tutorial if enabled */}
+      {showTutorial && (
+        <Tutorial
+          show={showTutorial}
+          step={tutorialStep}
+          onNext={() => setTutorialStep((s) => Math.min(s + 1, 3))}
+          onClose={() => {
+            setShowTutorial(false);
+            setTutorialStep(0);
+            window.parent.postMessage({ type: 'TUTORIAL_FINISH' }, '*');
+          }}
+        />
+      )}
       {/* Show game over message if game is over */}
       {gameState === GameState.GameOver && (
         <GameOverScreen
@@ -190,14 +238,13 @@ export const Game: React.FC = () => {
       <ScoreRow scores={opponentColScores} className="mb-1 mr-24" />
       {/* Dice area */}
       <div className="border-6 border-[#1D201F] w-45 h-20 bg-[#D1DEDE] rounded-3xl shadow-md p-6 flex items-center justify-center my-2 mr-24">
-        {/* Dice with click handler and face */}
-        <button
+        {/* Dice face with rolling and shake animation */}
+        <div
           id="dice"
-          className="w-12 h-12 bg-[#EAD2AC] rounded-xl flex flex-col justify-between p-2 shadow-lg cursor-pointer"
-          onClick={rollAndSetDice}
+          className={`w-12 h-12 bg-[#EAD2AC] rounded-xl flex flex-col justify-between p-2 shadow-lg text-center text-3xl items-center justify-center${isRolling ? ' shake' : ''}`}
         >
-          <DiceFace value={diceValue} />
-        </button>
+          <DiceFace value={isRolling ? rollingFace : diceValue} />
+        </div>
       </div>
       {/* Player Score */}
       <ScoreRow scores={playerColScores} className="mt-1 mr-24" />

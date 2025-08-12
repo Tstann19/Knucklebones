@@ -164,46 +164,6 @@ header {
   }
 }
 
-.shake {
-  animation: shake 0.5s;
-}
-
-@keyframes shake {
-  0% {
-    transform: translate(1px);
-  }
-  10% {
-    transform: translate(-2px);
-  }
-  20% {
-    transform: translate(2px);
-  }
-  30% {
-    transform: translate(-2px);
-  }
-  40% {
-    transform: translate(2px);
-  }
-  50% {
-    transform: translate(-2px);
-  }
-  60% {
-    transform: translate(2px);
-  }
-  70% {
-    transform: translate(-2px);
-  }
-  80% {
-    transform: translate(2px);
-  }
-  90% {
-    transform: translate(-2px);
-  }
-  100% {
-    transform: translate(1px);
-  }
-}
-
 .jump .tile .back {
   animation: jump 0.5s;
 }
@@ -230,4 +190,16 @@ header {
   .tile {
     font-size: 3vh;
   }
+}
+
+@keyframes shake {
+  0% { transform: translate(0, 0) rotate(0deg);}
+  20% { transform: translate(-2px, 2px) rotate(-5deg);}
+  40% { transform: translate(2px, -2px) rotate(5deg);}
+  60% { transform: translate(-2px, 2px) rotate(-5deg);}
+  80% { transform: translate(2px, -2px) rotate(5deg);}
+  100% { transform: translate(0, 0) rotate(0deg);}
+}
+.shake {
+  animation: shake 0.7s;
 }

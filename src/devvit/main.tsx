@@ -7,10 +7,9 @@ Devvit.configure({
   redditAPI: true,
 });
 
-type MessageType = {
-  type: 'GAME_INIT';
-  data: {};
-};
+type MessageType =
+  | { type: 'GAME_INIT'; data: {} }
+  | { type: 'TUTORIAL_FINISH'; data?: {} };
 
 export const Preview: Devvit.BlockComponent<{ text?: string }> = ({ text = 'Loading...' }) => {
   return (
@@ -40,17 +39,24 @@ Devvit.addCustomPostType({
   
     console.log('Rendering Knucklebones');
     const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
+    const [showTutorial, setTutorial] = useState(false); // Set to false to skip tutorial
 
-    const { mount } = useWebView({
+    const { mount, unmount } = useWebView({
       url: 'index.html',
       onMessage: (message: MessageType, webView) => {
         // Wait until the games has been initialized, and then send the difficulty to the game.
         if (message.type === 'GAME_INIT') {
-          // TODO: move this into a type that can be referenced by devvit and the webview.
           webView.postMessage({
             type: 'GAME_DIFFICULTY',
             data: { difficulty },
           } as GameDifficultyMessage);
+          webView.postMessage({
+            type: 'SHOW_TUTORIAL',
+            data: { showTutorial },
+          });
+        }
+        if (message.type === 'TUTORIAL_FINISH') {
+          unmount();
         }
       },
       onUnmount: () => {
@@ -59,7 +65,7 @@ Devvit.addCustomPostType({
     });
 
     return (
-      <blocks>
+      <blocks height="tall">
         <vstack grow backgroundColor="#6D1A36">
           <spacer height="3%"/>
           <vstack>
@@ -114,7 +120,9 @@ Devvit.addCustomPostType({
                   imageHeight={80}
                   description="Play button"
                   onPress={() => {
-                    mount();
+                    setTutorial(false);
+                    unmount(); // Unmount any previous webview (tutorial)
+                    mount();    // Mount the game webview
                   }}
                 />
                 <spacer width="55px"/>
@@ -128,6 +136,11 @@ Devvit.addCustomPostType({
                   imageWidth={300}
                   imageHeight={80}
                   description="Displays Tutorial"
+                  onPress ={() => {
+                    setTutorial(true);
+                    unmount(); // Unmount any previous webview (game)
+                    mount();   // Mount the tutorial webview
+                  }}
                 />
               </hstack>
             </vstack>
