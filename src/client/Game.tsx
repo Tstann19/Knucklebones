@@ -93,6 +93,13 @@ export const Game: React.FC = () => {
     setGameState((prev) => prev === GameState.PlayerTurn ? GameState.OpponentTurn : GameState.PlayerTurn);
   }
 
+   // Helper to determine result
+  function getResult(playerTotal: number, opponentTotal: number): 'win' | 'lose' | 'tie' {
+    if (playerTotal > opponentTotal) return 'win';
+    if (playerTotal < opponentTotal) return 'lose';
+    return 'tie';
+  }
+
   // Unified handler for both grids, enforcing turn order
   function handleGridColClick(col: number, isOpponent: boolean) {
     // Only allow action on the correct board for the current turn
@@ -175,6 +182,33 @@ export const Game: React.FC = () => {
       return () => clearTimeout(timeout);
     }
   }, [gameState, opponentGrid, difficulty, isRolling, rollingFace]);
+
+  // In your GameOver logic, after game ends:
+  useEffect(() => {
+    if (gameState === GameState.GameOver) {
+      const result = getResult(playerTotal, opponentTotal);
+      const time = new Date().toLocaleString('en-US', {
+        timeZone: 'America/Chicago', // CST
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+      console.log('Game Over:', { difficulty, playerTotal, opponentTotal, result, time });
+      window.parent.postMessage({
+        type: 'GAME_OVER_DATA',
+        data: {
+          difficulty,
+          playerTotal,
+          opponentTotal,
+          result,
+          time,
+        },
+      }, '*');
+    }
+  }, [gameState, playerTotal, opponentTotal, difficulty]);
 
   // useEffect for both bots
   // useEffect(() => {
