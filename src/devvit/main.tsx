@@ -47,31 +47,36 @@ Devvit.addCustomPostType({
   name: 'Knucklebones',
   height: 'tall',
   render: context => {
-  
+
     const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
     const [showTutorial, setTutorial] = useState(false);
     const [showLeaderboard, setShowLeaderboard] = useState(false);
     const [leaderboardType, setLeaderboardType] = useState<'easy' | 'medium' | 'hard'>('easy');
+    const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
     const LEADERBOARD_KEY = 'knucklebones-leaderboard';
 
-    // Async function to submit leaderboard entry to Redis (This is good)
+    const [username] = useState(async () => {
+      return (await context.reddit.getCurrentUsername()) ?? 'anon';
+    });
+
+    // Async function to submit leaderboard entry to Redis
     async function submitLeaderboardEntry(context: any, entry: LeaderboardEntry) {
-        const user = await context.reddit.getCurrentUser();
-        const entryWithUser = { ...entry, user: user?.username ?? 'Unknown' };
-        const score = new Date(entry.time).getTime();
-        await context.redis.zAdd(LEADERBOARD_KEY, { score, member: JSON.stringify(entryWithUser) });
-        await context.redis.zRemRangeByRank(LEADERBOARD_KEY, 0, -(101));
+      console.log('Submitting entry:', entry);
+      await context.redis.zAdd(LEADERBOARD_KEY, {
+        score: new Date(entry.time).getTime(),
+        member: JSON.stringify(entry),
+      });
+      console.log('Entry submitted:', entry);
+      const entries = await fetchLeaderboardEntries(context);
+      setLeaderboardEntries(entries);
+      console.log('Updated leaderboard entries:', leaderboardEntries);
     }
 
-    // Async function to fetch all leaderboard entries from Redis
-    async function fetchLeaderboardEntries(context: any): Promise<LeaderboardEntry[]> {
+    // Fetch leaderboard entries from Redis
+    const fetchLeaderboardEntries = async (context: any): Promise<LeaderboardEntry[]> => {
       const entries = await context.redis.zRange(LEADERBOARD_KEY, 0, -1, { by: 'score', reverse: true });
-      return entries.map((e: { member: string; score: number } | string) => {
-        if (typeof e === 'string') return JSON.parse(e);
-        if (e && typeof e.member === 'string') return JSON.parse(e.member);
-        return null;
-      }).filter(Boolean);
-    }
+      return entries.map((e: string) => JSON.parse(e));
+    };
 
     // Mount the webview for the game or tutorial
     const { mount, unmount } = useWebView({
@@ -91,9 +96,9 @@ Devvit.addCustomPostType({
           unmount();
         }
         if (message.type === 'GAME_OVER_DATA') {
-         const entry: LeaderboardEntry = message.data;
-         await submitLeaderboardEntry(context, entry);
-       }
+          const entry: LeaderboardEntry = { ...message.data, user: username };
+          await submitLeaderboardEntry(context, entry);
+        }
       },
       onUnmount: () => {
         console.log('Web view closed');
@@ -102,7 +107,41 @@ Devvit.addCustomPostType({
 
     return (
       <blocks height="tall">
-        {/*Place Display of Leaderboard Here*/}
+        {/* Leaderboard Overlay with tabs for each difficulty */}
+        {showLeaderboard && (
+          <vstack width="100%" height="100%" backgroundColor="#000" alignment="center middle" gap="large">
+            <vstack alignment="center middle" gap="medium">
+              <text size="xlarge" weight="bold" color={leaderboardType === 'easy' ? 'green' : leaderboardType === 'medium' ? '#FFD700' : 'red'} alignment="center middle">
+                {leaderboardType.charAt(0).toUpperCase() + leaderboardType.slice(1)} Leaderboard
+              </text>
+              {leaderboardEntries.filter(e => e.difficulty === leaderboardType).length === 0 ? (
+                <text color="#FFF" alignment="center">No entries yet.</text>
+              ) : (
+                <vstack gap="small">
+                  {leaderboardEntries
+                    .filter(e => e.difficulty === leaderboardType)
+                    .slice(0, 10)
+                    .map((entry, idx) => (
+                      <hstack key={`entry-${idx}`} gap="small" alignment="center middle">
+                        <text color="#FFF" weight="bold">{idx + 1}.</text>
+                        <text color="#FFF">User: {entry.user}</text>
+                        <text color="#FFF">Score: {entry.playerTotal}</text>
+                        <text color="#FFF">Opponent: {entry.opponentTotal}</text>
+                        <text color="#FFF">Result: {entry.result}</text>
+                        <text color="#FFF">{entry.time}</text>
+                      </hstack>
+                    ))}
+                </vstack>
+              )}
+              <text
+                size="large"
+                color={leaderboardType === 'easy' ? 'green' : leaderboardType === 'medium' ? '#FFD700' : 'red'}
+                alignment="center middle"
+                onPress={() => setShowLeaderboard(false)}
+              >Close</text>
+            </vstack>
+          </vstack>
+        )}
         <vstack grow backgroundColor="#6D1A36">
           <spacer height="3%"/>
             <hstack gap="small" alignment="center middle">
