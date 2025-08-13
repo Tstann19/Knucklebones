@@ -9,7 +9,17 @@ Devvit.configure({
 
 type MessageType =
   | { type: 'GAME_INIT'; data: {} }
-  | { type: 'TUTORIAL_FINISH'; data?: {} };
+  | { type: 'TUTORIAL_FINISH'; data?: {} }
+  | { type: 'GAME_OVER_DATA'; data: LeaderboardEntry };
+
+type LeaderboardEntry = {
+ difficulty: 'easy' | 'medium' | 'hard';
+ playerTotal: number;
+ opponentTotal: number;
+ result: 'win' | 'lose' | 'tie';
+ time: string;
+};
+
 
 export const Preview: Devvit.BlockComponent<{ text?: string }> = ({ text = 'Loading...' }) => {
   return (
@@ -35,15 +45,26 @@ export const Preview: Devvit.BlockComponent<{ text?: string }> = ({ text = 'Load
 Devvit.addCustomPostType({
   name: 'Knucklebones',
   height: 'tall',
-  render: _context => {
+  render: context => {
   
     console.log('Rendering Knucklebones');
     const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
-    const [showTutorial, setTutorial] = useState(false); // Set to false to skip tutorial
+    const [showTutorial, setTutorial] = useState(false);
+    const [showLeaderboard, setShowLeaderboard] = useState(false);
+    const [leaderboardType, setLeaderboardType] = useState<'easy' | 'medium' | 'hard'>('easy');
+    const LEADERBOARD_KEY = 'knucklebones-leaderboard';
+
+
+    // Async function to submit leaderboard entry to Redis
+    async function submitLeaderboardEntry(context: any, entry: LeaderboardEntry) {
+      const score = new Date(entry.time).getTime();
+      await context.redis.zAdd(LEADERBOARD_KEY, { score, member: JSON.stringify(entry) });
+      await context.redis.zRemRangeByRank(LEADERBOARD_KEY, 0, -(101));
+    }
 
     const { mount, unmount } = useWebView({
       url: 'index.html',
-      onMessage: (message: MessageType, webView) => {
+      onMessage: async (message: MessageType, webView) => {
         // Wait until the games has been initialized, and then send the difficulty to the game.
         if (message.type === 'GAME_INIT') {
           webView.postMessage({
@@ -58,6 +79,11 @@ Devvit.addCustomPostType({
         if (message.type === 'TUTORIAL_FINISH') {
           unmount();
         }
+        if (message.type === 'GAME_OVER_DATA') {
+         const entry: LeaderboardEntry = message.data;
+         console.log('Game over data received:', entry);
+         await submitLeaderboardEntry(context, entry);
+       }
       },
       onUnmount: () => {
         console.log('Web view closed');
@@ -66,17 +92,47 @@ Devvit.addCustomPostType({
 
     return (
       <blocks height="tall">
+        {/*Place Display of Leaderboard Here*/}
         <vstack grow backgroundColor="#6D1A36">
           <spacer height="3%"/>
-          <vstack>
-            <vstack alignment='center middle'>
-              <image
-                url="Visual Title.png"
-                imageWidth={300}
-                imageHeight={200}
-              />
-            </vstack>
-          </vstack>
+            <hstack gap="small" alignment="center middle">
+              <vstack gap="small" alignment="center middle">
+                  <image
+                    url="Easy LB.png"
+                    imageWidth={40}
+                    imageHeight={40}
+                    onPress={() => {
+                      setLeaderboardType('easy');
+                      setShowLeaderboard(true);
+                    }}
+                  />
+                  <image
+                    url="Medium LB.png"
+                    imageWidth={40}
+                    imageHeight={40}
+                    onPress={() => {
+                      setLeaderboardType('medium');
+                      setShowLeaderboard(true);
+                    }}
+                  />
+                  <image
+                    url="Hard LB.png"
+                    imageWidth={40}
+                    imageHeight={40}
+                    onPress={() => {
+                      setLeaderboardType('hard');
+                      setShowLeaderboard(true);
+                    }}
+                  />
+              </vstack>
+              <vstack alignment='center middle'>
+                <image
+                  url="Visual Title.png"
+                  imageWidth={300}
+                  imageHeight={200}
+                />
+              </vstack>
+            </hstack>
           
           <hstack padding= "small" alignment="middle center" gap="medium">
             <vstack>
