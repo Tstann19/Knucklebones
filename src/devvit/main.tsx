@@ -13,11 +13,12 @@ type MessageType =
   | { type: 'GAME_OVER_DATA'; data: LeaderboardEntry };
 
 type LeaderboardEntry = {
- difficulty: 'easy' | 'medium' | 'hard';
- playerTotal: number;
- opponentTotal: number;
- result: 'win' | 'lose' | 'tie';
- time: string;
+  user: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  playerTotal: number;
+  opponentTotal: number;
+  result: 'win' | 'lose' | 'tie';
+  time: string;
 };
 
 
@@ -47,25 +48,35 @@ Devvit.addCustomPostType({
   height: 'tall',
   render: context => {
   
-    console.log('Rendering Knucklebones');
     const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
     const [showTutorial, setTutorial] = useState(false);
     const [showLeaderboard, setShowLeaderboard] = useState(false);
     const [leaderboardType, setLeaderboardType] = useState<'easy' | 'medium' | 'hard'>('easy');
     const LEADERBOARD_KEY = 'knucklebones-leaderboard';
 
-
-    // Async function to submit leaderboard entry to Redis
+    // Async function to submit leaderboard entry to Redis (This is good)
     async function submitLeaderboardEntry(context: any, entry: LeaderboardEntry) {
-      const score = new Date(entry.time).getTime();
-      await context.redis.zAdd(LEADERBOARD_KEY, { score, member: JSON.stringify(entry) });
-      await context.redis.zRemRangeByRank(LEADERBOARD_KEY, 0, -(101));
+        const user = await context.reddit.getCurrentUser();
+        const entryWithUser = { ...entry, user: user?.username ?? 'Unknown' };
+        const score = new Date(entry.time).getTime();
+        await context.redis.zAdd(LEADERBOARD_KEY, { score, member: JSON.stringify(entryWithUser) });
+        await context.redis.zRemRangeByRank(LEADERBOARD_KEY, 0, -(101));
     }
 
+    // Async function to fetch all leaderboard entries from Redis
+    async function fetchLeaderboardEntries(context: any): Promise<LeaderboardEntry[]> {
+      const entries = await context.redis.zRange(LEADERBOARD_KEY, 0, -1, { by: 'score', reverse: true });
+      return entries.map((e: { member: string; score: number } | string) => {
+        if (typeof e === 'string') return JSON.parse(e);
+        if (e && typeof e.member === 'string') return JSON.parse(e.member);
+        return null;
+      }).filter(Boolean);
+    }
+
+    // Mount the webview for the game or tutorial
     const { mount, unmount } = useWebView({
       url: 'index.html',
       onMessage: async (message: MessageType, webView) => {
-        // Wait until the games has been initialized, and then send the difficulty to the game.
         if (message.type === 'GAME_INIT') {
           webView.postMessage({
             type: 'GAME_DIFFICULTY',
@@ -81,7 +92,6 @@ Devvit.addCustomPostType({
         }
         if (message.type === 'GAME_OVER_DATA') {
          const entry: LeaderboardEntry = message.data;
-         console.log('Game over data received:', entry);
          await submitLeaderboardEntry(context, entry);
        }
       },
