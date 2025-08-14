@@ -53,30 +53,29 @@ Devvit.addCustomPostType({
     const [showLeaderboard, setShowLeaderboard] = useState(false);
     const [leaderboardType, setLeaderboardType] = useState<'easy' | 'medium' | 'hard'>('easy');
     const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
-    const LEADERBOARD_KEY = 'knucklebones-leaderboard';
+    const LEADERBOARD_KEY = 'knucklebones';
 
-    const [username] = useState(async () => {
-      return (await context.reddit.getCurrentUsername()) ?? 'anon';
-    });
-
-    // Async function to submit leaderboard entry to Redis
+    //Async function to submit leaderboard entry to Redis
     async function submitLeaderboardEntry(context: any, entry: LeaderboardEntry) {
       console.log('Submitting entry:', entry);
-      await context.redis.zAdd(LEADERBOARD_KEY, {
-        score: new Date(entry.time).getTime(),
-        member: JSON.stringify(entry),
-      });
-      console.log('Entry submitted:', entry);
-      const entries = await fetchLeaderboardEntries(context);
-      setLeaderboardEntries(entries);
-      console.log('Updated leaderboard entries:', leaderboardEntries);
+      try {
+        await context.redis.zRemRangeByRank(LEADERBOARD_KEY, 0, -11);
+        await context.redis.zAdd(LEADERBOARD_KEY, {
+          score: entry.playerTotal,
+          member: JSON.stringify(entry),
+        });
+        console.log('Entry submitted:', entry);
+      } catch (error) {
+        console.error('Error submitting leaderboard entry:', error);
+      }
+      await fetchLeaderboardEntriesAndSet(context, entry);
     }
 
-    // Fetch leaderboard entries from Redis
-    const fetchLeaderboardEntries = async (context: any): Promise<LeaderboardEntry[]> => {
-      const entries = await context.redis.zRange(LEADERBOARD_KEY, 0, -1, { by: 'score', reverse: true });
-      return entries.map((e: string) => JSON.parse(e));
-    };
+    async function fetchLeaderboardEntriesAndSet(context: any, entry: LeaderboardEntry) {
+      const entries = await context.redis.zRange(LEADERBOARD_KEY, 0, -1, { by: JSON.stringify(entry.playerTotal), reverse: true });
+      console.log('Fetched entries:', entries);
+      setLeaderboardEntries(entries);
+    }
 
     // Mount the webview for the game or tutorial
     const { mount, unmount } = useWebView({
@@ -96,7 +95,9 @@ Devvit.addCustomPostType({
           unmount();
         }
         if (message.type === 'GAME_OVER_DATA') {
-          const entry: LeaderboardEntry = { ...message.data, user: username };
+          const user = await context.reddit.getCurrentUsername();
+          const entry: LeaderboardEntry = { ...message.data, user: user ?? 'anon' };
+          console.log('Game over data received!');
           await submitLeaderboardEntry(context, entry);
         }
       },
@@ -110,29 +111,38 @@ Devvit.addCustomPostType({
         {/* Leaderboard Overlay with tabs for each difficulty */}
         {showLeaderboard && (
           <vstack width="100%" height="100%" backgroundColor="#000" alignment="center middle" gap="large">
+            <hstack gap="large" alignment="center middle">
+              <text
+                color={leaderboardType === 'easy' ? 'green' : '#FFF'}
+                weight={leaderboardType === 'easy' ? 'bold' : 'regular'}
+                onPress={() => setLeaderboardType('easy')}
+              >Easy</text>
+              <text
+                color={leaderboardType === 'medium' ? '#FFD700' : '#FFF'}
+                weight={leaderboardType === 'medium' ? 'bold' : 'regular'}
+                onPress={() => setLeaderboardType('medium')}
+              >Medium</text>
+              <text
+                color={leaderboardType === 'hard' ? 'red' : '#FFF'}
+                weight={leaderboardType === 'hard' ? 'bold' : 'regular'}
+                onPress={() => setLeaderboardType('hard')}
+              >Hard</text>
+            </hstack>
             <vstack alignment="center middle" gap="medium">
-              <text size="xlarge" weight="bold" color={leaderboardType === 'easy' ? 'green' : leaderboardType === 'medium' ? '#FFD700' : 'red'} alignment="center middle">
-                {leaderboardType.charAt(0).toUpperCase() + leaderboardType.slice(1)} Leaderboard
-              </text>
-              {leaderboardEntries.filter(e => e.difficulty === leaderboardType).length === 0 ? (
-                <text color="#FFF" alignment="center">No entries yet.</text>
-              ) : (
-                <vstack gap="small">
-                  {leaderboardEntries
-                    .filter(e => e.difficulty === leaderboardType)
-                    .slice(0, 10)
-                    .map((entry, idx) => (
-                      <hstack key={`entry-${idx}`} gap="small" alignment="center middle">
-                        <text color="#FFF" weight="bold">{idx + 1}.</text>
-                        <text color="#FFF">User: {entry.user}</text>
-                        <text color="#FFF">Score: {entry.playerTotal}</text>
-                        <text color="#FFF">Opponent: {entry.opponentTotal}</text>
-                        <text color="#FFF">Result: {entry.result}</text>
-                        <text color="#FFF">{entry.time}</text>
-                      </hstack>
-                    ))}
-                </vstack>
-              )}
+              {/* Leaderboard entries */}
+              {leaderboardEntries
+                .filter(entry => entry.difficulty === leaderboardType)
+                .slice(0, 10)
+                .map((entry, idx) => (
+                  <hstack key={idx} gap="small" alignment="center middle">
+                    <text color="#FFF" weight="bold">{idx + 1}.</text>
+                    <text color="#FFF">User: {entry.user}</text>
+                    <text color="#FFF">Score: {entry.playerTotal}</text>
+                    <text color="#FFF">Opponent: {entry.opponentTotal}</text>
+                    <text color="#FFF">Result: {entry.result}</text>
+                    <text color="#FFF">{entry.time}</text>
+                  </hstack>
+                ))}
               <text
                 size="large"
                 color={leaderboardType === 'easy' ? 'green' : leaderboardType === 'medium' ? '#FFD700' : 'red'}
