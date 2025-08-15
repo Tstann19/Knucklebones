@@ -54,6 +54,7 @@ Devvit.addCustomPostType({
     const [leaderboardType, setLeaderboardType] = useState<'easy' | 'medium' | 'hard'>('easy');
     const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
     const LEADERBOARD_KEY = 'knucklebones';
+    const leaderboardFeatureEnabled = false; // Set to true to enable leaderboard feature
 
     //Async function to submit leaderboard entry to Redis
     async function submitLeaderboardEntry(context: any, entry: LeaderboardEntry) {
@@ -109,7 +110,7 @@ Devvit.addCustomPostType({
     return (
       <blocks height="tall">
         {/* Leaderboard Overlay with tabs for each difficulty */}
-        {showLeaderboard && (
+        {showLeaderboard && leaderboardFeatureEnabled && (
           <vstack width="100%" height="100%" backgroundColor="#000" alignment="center middle" gap="large">
             <hstack gap="large" alignment="center middle">
               <text
@@ -156,33 +157,37 @@ Devvit.addCustomPostType({
           <spacer height="3%"/>
             <hstack gap="small" alignment="center middle">
               <vstack gap="small" alignment="center middle">
-                  <image
-                    url="Easy LB.png"
-                    imageWidth={40}
-                    imageHeight={40}
-                    onPress={() => {
-                      setLeaderboardType('easy');
-                      setShowLeaderboard(true);
-                    }}
-                  />
-                  <image
-                    url="Medium LB.png"
-                    imageWidth={40}
-                    imageHeight={40}
-                    onPress={() => {
-                      setLeaderboardType('medium');
-                      setShowLeaderboard(true);
-                    }}
-                  />
-                  <image
-                    url="Hard LB.png"
-                    imageWidth={40}
-                    imageHeight={40}
-                    onPress={() => {
-                      setLeaderboardType('hard');
-                      setShowLeaderboard(true);
-                    }}
-                  />
+                {leaderboardFeatureEnabled && (
+                  <vstack gap="small" alignment="center middle">
+                    <image
+                      url="Easy LB.png"
+                      imageWidth={40}
+                      imageHeight={40}
+                      onPress={() => {
+                        setLeaderboardType('easy');
+                        setShowLeaderboard(true);
+                      }}
+                    />
+                    <image
+                      url="Medium LB.png"
+                      imageWidth={40}
+                      imageHeight={40}
+                      onPress={() => {
+                        setLeaderboardType('medium');
+                        setShowLeaderboard(true);
+                      }}
+                    />
+                    <image
+                      url="Hard LB.png"
+                      imageWidth={40}
+                      imageHeight={40}
+                      onPress={() => {
+                        setLeaderboardType('hard');
+                        setShowLeaderboard(true);
+                      }}
+                    />
+                  </vstack>
+                )}
               </vstack>
               <vstack alignment='center middle'>
                 <image

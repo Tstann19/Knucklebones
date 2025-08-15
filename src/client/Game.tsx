@@ -171,17 +171,17 @@ export const Game: React.FC = () => {
   }, [gameState]);
 
   // useEffect for only an opponent bot
-  // useEffect(() => {
-  //   if (gameState === GameState.OpponentTurn && !isRolling) {
-  //     const timeout = setTimeout(() => {
-  //       const col = botMove(opponentGrid, playerGrid, rollingFace, difficulty);
-  //       if (col !== undefined) {
-  //         handleGridColClick(col, true);
-  //       }
-  //     }, 1000);
-  //     return () => clearTimeout(timeout);
-  //   }
-  // }, [gameState, opponentGrid, difficulty, isRolling, rollingFace]);
+  useEffect(() => {
+    if (gameState === GameState.OpponentTurn && !isRolling) {
+      const timeout = setTimeout(() => {
+        const col = botMove(opponentGrid, playerGrid, rollingFace, difficulty);
+        if (col !== undefined) {
+          handleGridColClick(col, true);
+        }
+      }, 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [gameState, opponentGrid, difficulty, isRolling, rollingFace]);
 
   // In your GameOver logic, after game ends:
   useEffect(() => {
@@ -211,21 +211,21 @@ export const Game: React.FC = () => {
   }, [gameState, playerTotal, opponentTotal, difficulty]);
 
   // useEffect for both bots
-  useEffect(() => {
-    if (gameState === GameState.OpponentTurn || gameState === GameState.PlayerTurn) {
-      const timeout = setTimeout(() => {
-        // Determine which grid is the bot's and which is the opponent's
-        const isOpponent = gameState === GameState.OpponentTurn;
-        const botOwnGrid = isOpponent ? opponentGrid : playerGrid;
-        const botOppGrid = isOpponent ? playerGrid : opponentGrid;
-        const col = botMove(botOwnGrid, botOppGrid, diceValue, difficulty);
-        if (col !== undefined) {
-          handleGridColClick(col, isOpponent);
-        }
-      }, 800); // 800ms delay for realism
-      return () => clearTimeout(timeout);
-    }
-  }, [gameState, opponentGrid, playerGrid]);
+  // useEffect(() => {
+  //   if (gameState === GameState.OpponentTurn || gameState === GameState.PlayerTurn) {
+  //     const timeout = setTimeout(() => {
+  //       // Determine which grid is the bot's and which is the opponent's
+  //       const isOpponent = gameState === GameState.OpponentTurn;
+  //       const botOwnGrid = isOpponent ? opponentGrid : playerGrid;
+  //       const botOppGrid = isOpponent ? playerGrid : opponentGrid;
+  //       const col = botMove(botOwnGrid, botOppGrid, diceValue, difficulty);
+  //       if (col !== undefined) {
+  //         handleGridColClick(col, isOpponent);
+  //       }
+  //     }, 800); // 800ms delay for realism
+  //     return () => clearTimeout(timeout);
+  //   }
+  // }, [gameState, opponentGrid, playerGrid]);
   
   return (
     <div className="bg-[#DF928E] flex flex-col justify-center items-center h-full"> 
